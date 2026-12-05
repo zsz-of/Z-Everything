@@ -1,0 +1,46 @@
+<Window
+    x:Class="ZEverything.Views.StatusWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="Base" />
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TitleBar x:Name="AppTitleBar" Title="ZEverything · 运行状态" Grid.Row="0" />
+
+        <StackPanel Grid.Row="1" Padding="20,16,20,8" Spacing="12">
+            <TextBlock Text="搜索协议接管" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="TakeoverText" FontSize="18" FontWeight="SemiBold" />
+
+            <TextBlock Text="Windows 索引（WSearch）" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="IndexText" FontSize="18" FontWeight="SemiBold" />
+
+            <TextBlock Text="Everything" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="EverythingText" FontSize="18" FontWeight="SemiBold" />
+
+            <TextBlock Text="索引数据库" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="DatabaseText" FontSize="18" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <TextBlock x:Name="MessageText"
+                   Grid.Row="2"
+                   Padding="20,4,20,8"
+                   TextWrapping="Wrap"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+        <StackPanel Grid.Row="3" Padding="20,8,20,20" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="OpenSearchButton" Content="打开搜索" Click="OpenSearchButton_Click" />
+            <Button x:Name="ToggleTakeoverButton" Content="启用接管" Click="ToggleTakeoverButton_Click" />
+            <Button x:Name="ToggleIndexButton" Content="启用 Windows 索引" Click="ToggleIndexButton_Click" />
+            <Button x:Name="CloseButton" Content="关闭" Click="CloseButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

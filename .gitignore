@@ -25,3 +25,7 @@ Tools/
 Thumbs.db
 *.tmp
 *.bak
+
+OleDbProvider/*.dll
+OleDbProvider/*.reg
+

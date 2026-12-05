@@ -25,6 +25,8 @@ Tools/
 Thumbs.db
 *.tmp
 *.bak
+*.log
+.env
 
 OleDbProvider/*.dll
 OleDbProvider/*.reg

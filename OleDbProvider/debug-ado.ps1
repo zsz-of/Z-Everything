@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $target = '{9E175B8B-F52A-11D8-B9A5-505054503030}'
 $dataSource = '{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}'
-$dll = 'D:\Code\Program\ZEverything\Application\Windows\ZEverything.OleDb.dll'
-$trace = 'D:\Code\Program\ZEverything\Worktree\v0.1.0\OleDbProvider\trace.log'
+$dll = 'D:\Code\Program\Z-Everything\Application\Windows\ZEverything.OleDb.dll'
+$trace = 'D:\Code\Program\Z-Everything\Worktree\v0.1.0\OleDbProvider\trace.log'
 $assembly = 'ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
 $key = "Registry::HKEY_CURRENT_USER\Software\Classes\CLSID\$target"
-$script = 'D:\Code\Program\ZEverything\Worktree\v0.1.0\OleDbProvider\test-ado.ps1'
+$script = 'D:\Code\Program\Z-Everything\Worktree\v0.1.0\OleDbProvider\test-ado.ps1'
 
 function Set-OurInproc($clsid) {
     $p = "Registry::HKEY_CURRENT_USER\Software\Classes\CLSID\$clsid"
@@ -18,7 +18,7 @@ function Set-OurInproc($clsid) {
         Set-ItemProperty -LiteralPath $x -Name 'RuntimeVersion' -Value 'v4.0.30319'
         Set-ItemProperty -LiteralPath $x -Name 'CodeBase' -Value ("file:///" + ($dll -replace '\\','/'))
     }
-    Set-ItemProperty -LiteralPath $p -Name '(default)' -Value 'ZEverything OLE DB Provider'
+    Set-ItemProperty -LiteralPath $p -Name '(default)' -Value 'Z-Everything OLE DB Provider'
 }
 
 $hadOverride = Test-Path -LiteralPath $key

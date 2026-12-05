@@ -43,7 +43,7 @@ public sealed class TrayIcon : IDisposable
         _thread = new Thread(MessageLoop)
         {
             IsBackground = true,
-            Name = "ZEverything-Tray"
+            Name = "Z-Everything-Tray"
         };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
@@ -67,14 +67,14 @@ public sealed class TrayIcon : IDisposable
         {
             lpfnWndProc = Marshal.GetFunctionPointerForDelegate(_wndProc),
             hInstance = instance,
-            lpszClassName = "ZEverythingTrayWindow"
+            lpszClassName = "Z-Everything-TrayWindow"
         };
 
         NativeMethods.RegisterClassW(ref windowClass);
         _hwnd = NativeMethods.CreateWindowExW(
             0,
             windowClass.lpszClassName,
-            "ZEverything",
+            "Z-Everything",
             0,
             0, 0, 0, 0,
             IntPtr.Zero,

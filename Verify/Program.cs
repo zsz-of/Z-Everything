@@ -28,7 +28,7 @@ var q4 = SearchUrlParser.Parse("search:");
 Check("空协议 URL", q4.Text.Length == 0 && q4.ScopePath is null);
 
 // 2. 配置读写与损坏回退
-var dir = Path.Combine(Path.GetTempPath(), "zeverything_verify_" + Guid.NewGuid().ToString("N"));
+var dir = Path.Combine(Path.GetTempPath(), "z-everything_verify_" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(dir);
 var store = new ConfigStore(dir);
 var config = store.Load();
@@ -63,7 +63,7 @@ var index = new IndexServiceManager().GetState();
 Check("WSearch 状态可读", index.StartState != ZEverything.Models.IndexStartState.Unknown, $"{index.StartState} / {index.RunState}");
 
 // 5. 接管状态（只读）
-var protocol = new SearchProtocolStore(Environment.ProcessPath ?? "ZEverything.exe");
+var protocol = new SearchProtocolStore(Environment.ProcessPath ?? "Z-Everything.exe");
 Check("初始未接管", !protocol.IsTakenOver());
 
 // 6. 可选的注册表接管往返测试（会改 HKCU，随后还原）

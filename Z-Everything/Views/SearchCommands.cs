@@ -26,12 +26,16 @@ public sealed partial class SearchWindow
     // 进程内撤销栈（静态，跨窗口实例保留）。
     private static readonly Stack<UndoRecord> UndoStack = new();
 
+    // 项目仓库地址与更新获取地址（GitHub Releases 最新发布接口）。
+    private const string RepositoryUrl = "https://github.com/zsz-of/Z-Everything";
+    private const string UpdateUrl = "https://api.github.com/repos/zsz-of/Z-Everything/releases/latest";
+
     internal void HandleAdvancedCommand(string tag, string label)
     {
         switch (tag)
         {
             case "cmd.newWindow":
-                StatusText.Text = "ZEverything 为单实例程序：新窗口请求已在当前窗口处理，请使用本窗口搜索。";
+                StatusText.Text = "Z-Everything 为单实例程序：新窗口请求已在当前窗口处理，请使用本窗口搜索。";
                 break;
             case "cmd.newTab":
                 SearchBox.Text = string.Empty;
@@ -54,7 +58,7 @@ public sealed partial class SearchWindow
                 break;
             case "cmd.folders":
                 ShowInfo("文件夹侧栏",
-                    "ZEverything 直接使用 Everything 建立的 NTFS 索引，不维护独立的文件夹树侧栏。\n" +
+                    "Z-Everything 直接使用 Everything 建立的 NTFS 索引，不维护独立的文件夹树侧栏。\n" +
                     "可以按 Ctrl+F 或在不破坏索引的前提下，使用 SearchBox 中的 path: 语法限定目录，例如：\n" +
                     "    path:\"D:\\Projects\"  *.cs\n" +
                     "文件夹浏览与索引配置均由 Everything 自身提供。");
@@ -80,13 +84,13 @@ public sealed partial class SearchWindow
             case "cmd.journal":
                 ShowInfo("索引日志",
                     "索引日志由 Everything 服务自身记录与维护。\n" +
-                    "ZEverything 仅通过 Everything64.dll 查询索引，不会读取、清空或篡改 Everything 的日志。\n" +
+                    "Z-Everything 仅通过 Everything64.dll 查询索引，不会读取、清空或篡改 Everything 的日志。\n" +
                     "如需查看日志，请在 Everything 主程序中打开“工具 → 索引日志”。");
                 break;
             case "cmd.rebuild":
                 ShowInfo("强制重建索引",
                     "强制重建索引属于高风险操作，必须由 Everything 自身执行。\n" +
-                    "ZEverything 不会自动重建索引，以免打断当前查询或丢失索引状态。\n" +
+                    "Z-Everything 不会自动重建索引，以免打断当前查询或丢失索引状态。\n" +
                     "如需重建，请在 Everything 主程序中选择“工具 → 强制重建”。");
                 break;
             default:
@@ -173,11 +177,34 @@ public sealed partial class SearchWindow
     private void ShowAbout()
     {
         var version = typeof(SearchWindow).Assembly.GetName().Version?.ToString() ?? "未知版本";
-        ShowInfo("关于 ZEverything",
-            $"ZEverything {version}\n\n" +
-            "基于 Everything 索引的 WinUI 3 搜索前端。\n" +
-            $"Everything SDK：{(_sdk.IsAvailable ? _sdk.Version : "未安装/未运行")}\n" +
-            "运行模式：单实例，配置存放于程序自身目录。");
+        var content = new StackPanel { Spacing = 8 };
+        content.Children.Add(new TextBlock
+        {
+            Text = $"Z-Everything {version}\n\n" +
+                   "基于 Everything 索引的 WinUI 3 搜索前端。\n" +
+                   $"Everything SDK：{(_sdk.IsAvailable ? _sdk.Version : "未安装/未运行")}\n" +
+                   "运行模式：单实例，配置存放于程序自身目录。",
+            TextWrapping = TextWrapping.Wrap
+        });
+        content.Children.Add(new HyperlinkButton
+        {
+            Content = $"仓库地址：{RepositoryUrl}",
+            NavigateUri = new Uri(RepositoryUrl)
+        });
+        content.Children.Add(new HyperlinkButton
+        {
+            Content = $"更新获取地址：{UpdateUrl}",
+            NavigateUri = new Uri(UpdateUrl)
+        });
+
+        var dialog = new ContentDialog
+        {
+            Title = "关于 Z-Everything",
+            Content = content,
+            CloseButtonText = "关闭"
+        };
+        dialog.XamlRoot = ResultsList.XamlRoot;
+        _ = dialog.ShowAsync();
     }
 
     // ------------------------------------------------------------------
@@ -731,7 +758,7 @@ public sealed partial class SearchWindow
                 _configStore.Save(_configStore.Load());
             }
 
-            var destination = Path.Combine(AppContext.BaseDirectory, "zeverything_config.export.json");
+            var destination = Path.Combine(AppContext.BaseDirectory, "z-everything_config.export.json");
             File.Copy(source, destination, overwrite: true);
             StatusText.Text = $"配置已导出到 {destination}";
         }

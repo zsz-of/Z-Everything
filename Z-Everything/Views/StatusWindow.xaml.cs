@@ -34,7 +34,7 @@ public sealed partial class StatusWindow : Window
         _shell = new WindowShellHelper(
             this,
             AppTitleBar,
-            Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico"),
+            Path.Combine(AppContext.BaseDirectory, "Assets", "z-everything.ico"),
             480,
             320);
 

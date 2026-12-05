@@ -3,9 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <RootNamespace>ZEverything</RootNamespace>
-    <AssemblyName>ZEverything</AssemblyName>
-    <ApplicationTitle>ZEverything</ApplicationTitle>
-    <ApplicationIcon>Assets\zeverything.ico</ApplicationIcon>
+    <AssemblyName>Z-Everything</AssemblyName>
+    <ApplicationTitle>Z-Everything</ApplicationTitle>
+    <ApplicationIcon>Assets\z-everything.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>false</EnableMsixTooling>
@@ -27,16 +27,16 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="native\Everything64.dll" Link="Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets\zeverything.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets\zeverything.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\z-everything.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\z-everything.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="engine\Everything.exe" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="engine\Everything.lng" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- WinUI 3 非打包应用的 XAML 资源索引：publish 默认不会复制，必须显式带上。 -->
   <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
-    <Copy SourceFiles="$(OutDir)ZEverything.pri"
+    <Copy SourceFiles="$(OutDir)Z-Everything.pri"
           DestinationFolder="$(PublishDir)"
-          Condition="Exists('$(OutDir)ZEverything.pri')" />
+          Condition="Exists('$(OutDir)Z-Everything.pri')" />
   </Target>
 </Project>

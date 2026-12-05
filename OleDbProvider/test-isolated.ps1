@@ -3,7 +3,7 @@ param([switch]$Cleanup)
 $ErrorActionPreference = 'Stop'
 $testClsid = '{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}'
 $progId = 'ZEverything.OleDb.Test'
-$dll = 'D:\Code\Program\ZEverything\Application\Windows\ZEverything.OleDb.dll'
+$dll = 'D:\Code\Program\Z-Everything\Application\Windows\ZEverything.OleDb.dll'
 $fx = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $assembly = 'ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
 $hkcuClasses = 'Registry::HKEY_CURRENT_USER\Software\Classes'
@@ -35,7 +35,7 @@ foreach ($p in @("$key\InprocServer32", "$key\InprocServer32\0.0.0.0")) {
     Set-ItemProperty -LiteralPath $p -Name 'RuntimeVersion' -Value 'v4.0.30319'
     Set-ItemProperty -LiteralPath $p -Name 'CodeBase' -Value ("file:///" + ($dll -replace '\\','/'))
 }
-Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'ZEverything OLE DB Test Provider'
+Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'Z-Everything OLE DB Test Provider'
 New-Item -Path "$hkcuClasses\$progId\CLSID" -Force | Out-Null
 Set-ItemProperty -LiteralPath "$hkcuClasses\$progId\CLSID" -Name '(default)' -Value $testClsid
 

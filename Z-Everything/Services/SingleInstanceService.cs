@@ -14,7 +14,7 @@ public sealed class SingleInstanceService : IDisposable
     public SingleInstanceService(Action<string> onSearchUrl)
     {
         var sessionId = System.Diagnostics.Process.GetCurrentProcess().SessionId;
-        _pipeName = $"ZEverything_{sessionId}";
+        _pipeName = $"Z-Everything_{sessionId}";
         _mutex = new Mutex(true, $@"Local\{_pipeName}", out var createdNew);
         _isPrimary = createdNew;
 

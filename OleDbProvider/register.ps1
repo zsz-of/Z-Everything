@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $targetClsid = '{9E175B8B-F52A-11D8-B9A5-505054503030}'
 $classes = 'Registry::HKEY_CURRENT_USER\Software\Classes'
 $assemblyName = 'ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
-$dll = 'D:\Code\Program\ZEverything\Application\Windows\ZEverything.OleDb.dll'
+$dll = 'D:\Code\Program\Z-Everything\Application\Windows\ZEverything.OleDb.dll'
 
 $components = @(
     @{ Clsid = '{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}'; Class = 'ZEverything.OleDb.ZEverythingDataSource' },

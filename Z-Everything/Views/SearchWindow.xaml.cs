@@ -56,7 +56,7 @@ public sealed partial class SearchWindow : Window
         _shell = new WindowShellHelper(
             this,
             AppTitleBar,
-            Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico"),
+            Path.Combine(AppContext.BaseDirectory, "Assets", "z-everything.ico"),
             480,
             320);
         ResizeWindow();

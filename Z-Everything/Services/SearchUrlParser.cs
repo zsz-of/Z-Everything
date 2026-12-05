@@ -13,13 +13,13 @@ public static class SearchUrlParser
     {
         if (string.IsNullOrWhiteSpace(url))
         {
-            return new SearchQuery(string.Empty, null, "ZEverything");
+            return new SearchQuery(string.Empty, null, "Z-Everything");
         }
 
         var colon = url.IndexOf(':');
         if (colon < 0)
         {
-            return new SearchQuery(Decode(url), null, "ZEverything");
+            return new SearchQuery(Decode(url), null, "Z-Everything");
         }
 
         var payload = url[(colon + 1)..].TrimStart('/');
@@ -48,7 +48,7 @@ public static class SearchUrlParser
             displayName = Decode(name);
         }
 
-        return new SearchQuery(query, scope, string.IsNullOrWhiteSpace(displayName) ? "ZEverything" : displayName!);
+        return new SearchQuery(query, scope, string.IsNullOrWhiteSpace(displayName) ? "Z-Everything" : displayName!);
     }
 
     private static Dictionary<string, string> ParseParameters(string payload)

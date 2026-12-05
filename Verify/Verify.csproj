@@ -9,13 +9,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="../ZEverything/Models/*.cs" />
-    <Compile Include="../ZEverything/Config/*.cs" />
-    <Compile Include="../ZEverything/Services/SearchUrlParser.cs" />
-    <Compile Include="../ZEverything/Services/TakeoverService.cs" />
-    <Compile Include="../ZEverything/Repos/*.cs" />
+    <Compile Include="../Z-Everything/Models/*.cs" />
+    <Compile Include="../Z-Everything/Config/*.cs" />
+    <Compile Include="../Z-Everything/Services/SearchUrlParser.cs" />
+    <Compile Include="../Z-Everything/Services/TakeoverService.cs" />
+    <Compile Include="../Z-Everything/Repos/*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../ZEverything/native/Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Z-Everything/native/Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  可恢复地把 Windows Search 的 OLE DB 提供程序 CLSID 指向 ZEverything 提供程序。
+  可恢复地把 Windows Search 的 OLE DB 提供程序 CLSID 指向 Z-Everything 提供程序。
 
 .WARNING
   实验性功能。进程内自测（SelfTest.exe）已通过，但 ADO 连接初始化阶段仍会拒绝本提供程序
@@ -11,8 +11,8 @@
 param(
     [ValidateSet('Status','DryRun','Apply','Restore')]
     [string]$Action = 'Status',
-    [string]$DllPath = 'D:\Code\Program\ZEverything\Application\Windows\ZEverything.OleDb.dll',
-    [string]$BackupPath = 'D:\Code\Program\ZEverything\Application\Windows\data\wsearch-provider-backup.json'
+    [string]$DllPath = 'D:\Code\Program\Z-Everything\Application\Windows\ZEverything.OleDb.dll',
+    [string]$BackupPath = 'D:\Code\Program\Z-Everything\Application\Windows\data\wsearch-provider-backup.json'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -57,7 +57,7 @@ function Write-Reg($root, $clsid, $className) {
         Set-ItemProperty -LiteralPath $p -Name 'RuntimeVersion' -Value 'v4.0.30319'
         Set-ItemProperty -LiteralPath $p -Name 'CodeBase' -Value ("file:///" + ($DllPath -replace '\\','/'))
     }
-    Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'ZEverything OLE DB Provider'
+    Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'Z-Everything OLE DB Provider'
 }
 
 function Remove-OurKeys($root) {
@@ -84,7 +84,7 @@ switch ($Action) {
         Write-Output 'STATUS ONLY: no changes made.'
     }
     'DryRun' {
-        Write-Output 'DRY RUN: would back up HKLM/HKCU values, then register ZEverything provider in HKCU (and HKLM if admin).'
+        Write-Output 'DRY RUN: would back up HKLM/HKCU values, then register Z-Everything provider in HKCU (and HKLM if admin).'
         Write-Output 'No changes made.'
     }
     'Apply' {

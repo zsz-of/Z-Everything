@@ -190,7 +190,7 @@ public sealed class SearchProtocolStore
         using var root = Registry.CurrentUser.CreateSubKey(@"Software\Classes");
 
         using var schemeKey = root.CreateSubKey(scheme);
-        schemeKey.SetValue(string.Empty, "ZEverything Search Protocol", RegistryValueKind.String);
+        schemeKey.SetValue(string.Empty, "Z-Everything Search Protocol", RegistryValueKind.String);
         schemeKey.SetValue("URL Protocol", string.Empty, RegistryValueKind.String);
 
         using var iconKey = schemeKey.CreateSubKey("DefaultIcon");

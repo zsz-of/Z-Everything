@@ -30,7 +30,7 @@ public partial class App : Application
                       ?? throw new InvalidOperationException("没有可用的 UI 调度器。");
         _sdk = new EverythingSdk();
         _configStore = new ConfigStore();
-        var exePath = Environment.ProcessPath ?? "ZEverything.exe";
+        var exePath = Environment.ProcessPath ?? "Z-Everything.exe";
         _takeoverService = new TakeoverService(
             _configStore,
             new SearchProtocolStore(exePath),
@@ -67,14 +67,14 @@ public partial class App : Application
             return;
         }
 
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico");
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "z-everything.ico");
         _trayMenu = new TrayMenuWindow(
             HandleTrayCommand,
             () => _takeoverService.IsTakenOver,
             () => _takeoverService.CanEnableIndex);
         _tray = new TrayIcon(
             iconPath,
-            "ZEverything · Everything 搜索代理",
+            "Z-Everything · Everything 搜索代理",
             () => _dispatcher.TryEnqueue(OpenStatus),
             (x, y) => _dispatcher.TryEnqueue(() => _trayMenu.ShowAt(x, y)));
 
@@ -128,7 +128,7 @@ public partial class App : Application
         var success = _takeoverService.IsTakenOver
             ? _takeoverService.Disable(out var message)
             : _takeoverService.Enable(out message);
-        _tray?.SetTip(success ? "ZEverything · 已接管" : "ZEverything · 未接管");
+        _tray?.SetTip(success ? "Z-Everything · 已接管" : "Z-Everything · 未接管");
         return message;
     }
 
@@ -164,7 +164,7 @@ public partial class App : Application
     {
         _searchWindow ??= new SearchWindow(_sdk, _configStore, _takeoverService, ExitApp);
         var query = string.IsNullOrWhiteSpace(url)
-            ? new SearchQuery(_configStore.Load().LastQuery, null, "ZEverything")
+            ? new SearchQuery(_configStore.Load().LastQuery, null, "Z-Everything")
             : SearchUrlParser.Parse(url);
         _searchWindow.SetQuery(query);
         _searchWindow.Activate();

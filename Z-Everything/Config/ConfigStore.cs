@@ -29,7 +29,7 @@ public sealed class ConfigStore
 
     public ConfigStore(string? directory = null)
     {
-        _path = System.IO.Path.Combine(directory ?? AppContext.BaseDirectory, "zeverything_config.json");
+        _path = System.IO.Path.Combine(directory ?? AppContext.BaseDirectory, "z-everything_config.json");
     }
 
     public string Path => _path;

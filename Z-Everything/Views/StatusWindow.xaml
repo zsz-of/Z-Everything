@@ -14,9 +14,9 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitleBar" Title="ZEverything · 运行状态" Grid.Row="0">
+        <TitleBar x:Name="AppTitleBar" Title="Z-Everything · 运行状态" Grid.Row="0">
             <TitleBar.IconSource>
-                <BitmapIconSource UriSource="ms-appx:///Assets/zeverything.png" ShowAsMonochrome="False" />
+                <BitmapIconSource UriSource="ms-appx:///Assets/z-everything.png" ShowAsMonochrome="False" />
             </TitleBar.IconSource>
         </TitleBar>
 

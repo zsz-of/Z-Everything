@@ -29,7 +29,7 @@ namespace ZEverything.OleDb
         public const string IID_IConvertType = "0c733a88-2a1c-11ce-ade5-00aa0044773d";
         public const string IID_ISessionProperties = "0c733a85-2a1c-11ce-ade5-00aa0044773d";
         public const string IID_ICommandProperties = "0c733a79-2a1c-11ce-ade5-00aa0044773d";
-        public const string IID_ISupportErrorInfo = "b5284911-4e3a-11cf-b3d8-00a0241db1d2";
+        public const string IID_ISupportErrorInfo = "DF0B3D60-548F-101B-8E65-08002B2BD119";
 
         public const string DBPROPSET_DATASOURCEINFO = "c8b522bb-5cf3-11ce-ade5-00aa0044773d";
         public const string DBPROPSET_DBINIT = "c8b522bc-5cf3-11ce-ade5-00aa0044773d";
@@ -148,7 +148,7 @@ namespace ZEverything.OleDb
     internal static class Trace
     {
         private static readonly object Sync = new object();
-        private static readonly string FilePath = @"D:\Code\Program\ZEverything\Worktree\v0.1.0\OleDbProvider\trace.log";
+        private static readonly string FilePath = @"D:\Code\Program\Z-Everything\Worktree\v0.1.0\OleDbProvider\trace.log";
         public static void Dump(string label, IntPtr p, int bytes)
         {
             try
@@ -201,71 +201,71 @@ namespace ZEverything.OleDb
 
     // ---- COM interfaces (local vtable order, InterfaceIsIUnknown) -------------
 
-    [ComImport, Guid(Ids.IID_IDBInitialize), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IDBInitialize
+    [ComVisible(true), ComImport, Guid(Ids.IID_IDBInitialize), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDBInitialize
     {
         int Initialize();
         int Uninitialize();
     }
 
-    [ComImport, Guid(Ids.IID_IDBProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IDBProperties
+    [ComVisible(true), ComImport, Guid(Ids.IID_IDBProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDBProperties
     {
         int GetProperties(uint cPropertyIDSets, IntPtr rgPropertyIDSets, ref uint pcPropertySets, out IntPtr prgPropertySets);
         int GetPropertyInfo(uint cPropertyIDSets, IntPtr rgPropertyIDSets, ref uint pcPropertyInfoSets, out IntPtr prgPropertyInfoSets, out IntPtr ppDescBuffer);
         int SetProperties(uint cPropertySets, IntPtr rgPropertySets);
     }
 
-    [ComImport, Guid(Ids.IID_IDBCreateSession), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IDBCreateSession
+    [ComVisible(true), ComImport, Guid(Ids.IID_IDBCreateSession), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDBCreateSession
     {
         int CreateSession(IntPtr pUnkOuter, ref Guid riid, out IntPtr ppDBSession);
     }
 
-    [ComImport, Guid(Ids.IID_IDBCreateCommand), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IDBCreateCommand
+    [ComVisible(true), ComImport, Guid(Ids.IID_IDBCreateCommand), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDBCreateCommand
     {
         int CreateCommand(IntPtr pUnkOuter, ref Guid riid, out IntPtr ppCommand);
     }
 
-    [ComImport, Guid(Ids.IID_ISessionProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface ISessionProperties
+    [ComVisible(true), ComImport, Guid(Ids.IID_ISessionProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISessionProperties
     {
         int GetProperties(uint cPropertyIDSets, IntPtr rgPropertyIDSets, ref uint pcPropertySets, out IntPtr prgPropertySets);
         int SetProperties(uint cPropertySets, IntPtr rgPropertySets);
     }
 
-    [ComImport, Guid(Ids.IID_ICommand), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface ICommand
+    [ComVisible(true), ComImport, Guid(Ids.IID_ICommand), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ICommand
     {
         int Cancel();
         int Execute(IntPtr pUnkOuter, ref Guid riid, IntPtr pParams, out long pcRowsAffected, out IntPtr ppRowset);
         int GetDBSession(ref Guid riid, out IntPtr ppSession);
     }
 
-    [ComImport, Guid(Ids.IID_ICommandText), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface ICommandText : ICommand
+    [ComVisible(true), ComImport, Guid(Ids.IID_ICommandText), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ICommandText : ICommand
     {
         int GetCommandText(ref Guid pguidDialect, out IntPtr ppwszCommand);
         int SetCommandText(ref Guid rguidDialect, [MarshalAs(UnmanagedType.LPWStr)] string pwszCommand);
     }
 
-    [ComImport, Guid(Ids.IID_ICommandProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface ICommandProperties
+    [ComVisible(true), ComImport, Guid(Ids.IID_ICommandProperties), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ICommandProperties
     {
         int GetProperties(uint cPropertyIDSets, IntPtr rgPropertyIDSets, ref uint pcPropertySets, out IntPtr prgPropertySets);
         int SetProperties(uint cPropertySets, IntPtr rgPropertySets);
     }
 
-    [ComImport, Guid(Ids.IID_IColumnsInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IColumnsInfo
+    [ComVisible(true), ComImport, Guid(Ids.IID_IColumnsInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IColumnsInfo
     {
         int GetColumnInfo(ref ulong columns, out IntPtr colinfo, out IntPtr stringsbuffer);
         int MapColumnIDs(ulong columnIds, IntPtr dbids, IntPtr columns);
     }
 
-    [ComImport, Guid(Ids.IID_IAccessor), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IAccessor
+    [ComVisible(true), ComImport, Guid(Ids.IID_IAccessor), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IAccessor
     {
         int AddRefAccessor(ulong hAccessor, IntPtr pcRefCount);
         int CreateAccessor(uint dwAccessorFlags, ulong cBindings, IntPtr rgBindings, ulong cbRowSize, out ulong phAccessor, IntPtr rgStatus);
@@ -273,14 +273,14 @@ namespace ZEverything.OleDb
         int ReleaseAccessor(ulong hAccessor, IntPtr pcRefCount);
     }
 
-    [ComImport, Guid(Ids.IID_IConvertType), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IConvertType
+    [ComVisible(true), ComImport, Guid(Ids.IID_IConvertType), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IConvertType
     {
         int CanConvert(ushort from, ushort to, uint flags);
     }
 
-    [ComImport, Guid(Ids.IID_IRowset), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IRowset
+    [ComVisible(true), ComImport, Guid(Ids.IID_IRowset), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRowset
     {
         int AddRefRows(ulong cRows, IntPtr rghRows, IntPtr rgRefCounts, IntPtr rgRowStatus);
         int GetData(ulong hRow, ulong hAccessor, IntPtr pData);
@@ -289,16 +289,16 @@ namespace ZEverything.OleDb
         int RestartPosition(IntPtr hReserved);
     }
 
-    [ComImport, Guid(Ids.IID_IRowsetInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface IRowsetInfo
+    [ComVisible(true), ComImport, Guid(Ids.IID_IRowsetInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRowsetInfo
     {
         int GetProperties(uint cPropertyIDSets, IntPtr rgPropertyIDSets, ref uint pcPropertySets, out IntPtr prgPropertySets);
         int GetReferencedRowset(ulong iOrdinal, ref Guid riid, out IntPtr ppReferencedRowset);
         int GetSpecification(ref Guid riid, out IntPtr ppSpecification);
     }
 
-    [ComImport, Guid(Ids.IID_ISupportErrorInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    internal interface ISupportErrorInfo
+    [ComVisible(true), ComImport, Guid(Ids.IID_ISupportErrorInfo), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISupportErrorInfo
     {
         int InterfaceSupportsErrorInfo(ref Guid riid);
     }
@@ -510,7 +510,7 @@ namespace ZEverything.OleDb
                     Marshal.WriteInt32(e, 8, unchecked((int)defs[j].Id));
                     Marshal.WriteInt32(e, 12, unchecked((int)defs[j].Flags));
                     Marshal.WriteInt16(e, 16, unchecked((short)defs[j].Vt));
-                    Native.WriteVariant(IntPtr.Add(e, 24), 0, null); // vValues: VT_EMPTY, as the native provider does
+                    Native.WriteVariant(IntPtr.Add(e, 24), 0, null); // vValues: VT_EMPTY (native provider does this)
                 }
                 IntPtr setPtr = IntPtr.Add(setsPtr, i * setSize);
                 Marshal.WriteIntPtr(setPtr, 0, infos);
@@ -605,10 +605,10 @@ namespace ZEverything.OleDb
         {
             return new[]
             {
-                new PropDef(0x60, 8, READ, "ZEverything OLE DB Provider"),       // DBPROP_PROVIDERNAME
+                new PropDef(0x60, 8, READ, "Z-Everything OLE DB Provider"),       // DBPROP_PROVIDERNAME
                 new PropDef(0x62, 8, READ, "0.1.0"),                             // DBPROP_PROVIDERVER
                 new PropDef(0x61, 8, READ, "02.05"),                             // DBPROP_PROVIDEROLEDBVER
-                new PropDef(0xeb, 8, READ, "ZEverything OLE DB Provider"),       // DBPROP_PROVIDERFRIENDLYNAME
+                new PropDef(0xeb, 8, READ, "Z-Everything OLE DB Provider"),       // DBPROP_PROVIDERFRIENDLYNAME
                 new PropDef(0x28, 8, READ, "Everything"),                        // DBPROP_DBMSNAME
                 new PropDef(0x29, 8, READ, "1.5"),                               // DBPROP_DBMSVER
                 new PropDef(0x26, 8, READ, "Windows"),                           // DBPROP_DATASOURCENAME
@@ -1230,3 +1230,6 @@ namespace ZEverything.OleDb
         public int InterfaceSupportsErrorInfo(ref Guid riid) { return ComQuery.SupportsErrorInfo(ref riid); }
     }
 }
+
+
+

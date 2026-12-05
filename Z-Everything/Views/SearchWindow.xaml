@@ -14,12 +14,12 @@
         </Grid.RowDefinitions>
 
         <TitleBar x:Name="AppTitleBar"
-                  Title="ZEverything"
+                  Title="Z-Everything"
                   IsBackButtonVisible="Collapsed"
                   IsPaneToggleButtonVisible="True"
                   PaneToggleRequested="AppTitleBar_PaneToggleRequested">
             <TitleBar.IconSource>
-                <BitmapIconSource UriSource="ms-appx:///Assets/zeverything.png" ShowAsMonochrome="False" />
+                <BitmapIconSource UriSource="ms-appx:///Assets/z-everything.png" ShowAsMonochrome="False" />
             </TitleBar.IconSource>
         </TitleBar>
 
@@ -254,7 +254,7 @@
                     </StackPanel>
 
                     <StackPanel x:Name="SettingsAboutPanel" Spacing="8" Visibility="Collapsed">
-                        <TextBlock Text="ZEverything" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="Z-Everything" FontSize="18" FontWeight="SemiBold" />
                         <TextBlock Text="使用内置 Everything 引擎与 SDK 提供搜索；图标来自 voidtools。" TextWrapping="Wrap" />
                     </StackPanel>
                 </StackPanel>

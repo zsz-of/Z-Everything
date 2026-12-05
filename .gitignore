@@ -29,3 +29,8 @@ Thumbs.db
 OleDbProvider/*.dll
 OleDbProvider/*.reg
 
+
+OleDbProvider/*.exe
+
+OleDbProvider/*.log
+

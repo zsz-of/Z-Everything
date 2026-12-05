@@ -39,6 +39,19 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        try
+        {
+            OnLaunchedCore(args);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex);
+            throw;
+        }
+    }
+
+    private void OnLaunchedCore(LaunchActivatedEventArgs args)
+    {
         var searchUrl = ExtractSearchUrl(LaunchArgs);
         _singleInstance = new SingleInstanceService(url => _dispatcher.TryEnqueue(() => OpenSearch(url)));
 

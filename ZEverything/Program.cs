@@ -4,6 +4,22 @@ using ZEverything.Repos;
 
 namespace ZEverything;
 
+internal static class CrashLog
+{
+    public static void Write(Exception exception)
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "crash.log");
+            File.AppendAllText(path, $"{DateTime.Now:O}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch (Exception)
+        {
+            // 诊断失败不能影响主流程。
+        }
+    }
+}
+
 public static class Program
 {
     [STAThread]
@@ -26,10 +42,18 @@ public static class Program
         App.LaunchArgs = args;
         Application.Start(p =>
         {
-            var queue = DispatcherQueue.GetForCurrentThread();
-            SynchronizationContext.SetSynchronizationContext(
-                new DispatcherQueueSynchronizationContext(queue));
-            new App();
+            try
+            {
+                var queue = DispatcherQueue.GetForCurrentThread();
+                SynchronizationContext.SetSynchronizationContext(
+                    new DispatcherQueueSynchronizationContext(queue));
+                new App();
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Write(ex);
+                throw;
+            }
         });
 
         return 0;

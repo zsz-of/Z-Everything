@@ -28,4 +28,11 @@
     <None Include="native\Everything64.dll" Link="Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\zeverything.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- WinUI 3 非打包应用的 XAML 资源索引：publish 默认不会复制，必须显式带上。 -->
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(OutDir)ZEverything.pri"
+          DestinationFolder="$(PublishDir)"
+          Condition="Exists('$(OutDir)ZEverything.pri')" />
+  </Target>
 </Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>ZEverything.Verify</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../Z-Everything/Models/*.cs" />
+    <Compile Include="../Z-Everything/Config/*.cs" />
+    <Compile Include="../Z-Everything/Services/SearchUrlParser.cs" />
+    <Compile Include="../Z-Everything/Services/TakeoverService.cs" />
+    <Compile Include="../Z-Everything/Repos/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../Z-Everything/native/Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

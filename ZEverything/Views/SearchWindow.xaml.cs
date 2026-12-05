@@ -28,6 +28,7 @@ public sealed partial class SearchWindow : Window
     private string _sortKey = "name";
     private bool _sortDescending;
     private string _filter = string.Empty;
+    private bool _loadingSettings;
 
     public SearchWindow(
         EverythingSdk sdk,
@@ -66,15 +67,68 @@ public sealed partial class SearchWindow : Window
 
     private void LoadSettings()
     {
+        _loadingSettings = true;
+        try
+        {
+            var config = _configStore.Load();
+            SettingsMaxResultsBox.Value = config.MaxResults;
+            SettingsCaseCheck.IsChecked = config.MatchCase;
+            SettingsPathCheck.IsChecked = config.MatchPath;
+            SettingsWordCheck.IsChecked = config.WholeWord;
+            SettingsRegexCheck.IsChecked = config.Regex;
+            SettingsBookmarkText.Text = $"书签：{config.Bookmarks.Count}";
+            SettingsEngineText.Text = $"引擎：{(_sdk.IsAvailable ? $"Everything {_sdk.Version}" : "未运行")}\n数据库：{(_sdk.DatabaseLoaded ? "已加载" : "未加载")}";
+            SettingsConfigPathText.Text = $"配置文件：{_configStore.Path}";
+        }
+        finally
+        {
+            _loadingSettings = false;
+        }
+    }
+
+    private void SaveSettings()
+    {
+        if (_loadingSettings)
+        {
+            return;
+        }
         var config = _configStore.Load();
-        SettingsMaxResultsBox.Value = config.MaxResults;
-        SettingsWidthBox.Value = config.WindowWidth;
-        SettingsHeightBox.Value = config.WindowHeight;
-        SettingsCaseCheck.IsChecked = config.MatchCase;
-        SettingsPathCheck.IsChecked = config.MatchPath;
-        SettingsWordCheck.IsChecked = config.WholeWord;
-        SettingsRegexCheck.IsChecked = config.Regex;
-        SettingsBookmarkText.Text = $"书签：{config.Bookmarks.Count}";
+        config.MaxResults = (int)SettingsMaxResultsBox.Value;
+        config.MatchCase = SettingsCaseCheck.IsChecked == true;
+        config.MatchPath = SettingsPathCheck.IsChecked == true;
+        config.WholeWord = SettingsWordCheck.IsChecked == true;
+        config.Regex = SettingsRegexCheck.IsChecked == true;
+        _configStore.Save(config);
+        MatchCaseButton.IsChecked = config.MatchCase;
+        MatchPathButton.IsChecked = config.MatchPath;
+        WholeWordButton.IsChecked = config.WholeWord;
+        RegexButton.IsChecked = config.Regex;
+        UpdateChips();
+    }
+
+    private void SettingNumber_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) => SaveSettings();
+
+    private void SettingCheck_Click(object sender, RoutedEventArgs e) => SaveSettings();
+
+    private void SettingsCategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (SettingsCategoryList.SelectedItem is not ListViewItem item)
+        {
+            return;
+        }
+
+        var tag = item.Tag as string ?? "search";
+        SettingsTitle.Text = item.Content as string ?? "设置";
+        SettingsSearchPanel.Visibility = tag == "search" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsUiPanel.Visibility = tag == "ui" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsIndexPanel.Visibility = tag == "index" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsHistoryPanel.Visibility = tag == "history" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsAdvancedPanel.Visibility = tag == "advanced" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsAboutPanel.Visibility = tag == "about" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag == "index" || tag == "history")
+        {
+            LoadSettings();
+        }
     }
 
     private void RefreshTakeover()
@@ -115,25 +169,6 @@ public sealed partial class SearchWindow : Window
         _takeoverService.SetIndex(false, out var message);
         TakeoverStatusText.Text = message;
         RefreshTakeover();
-    }
-
-    private void SettingsApply_Click(object sender, RoutedEventArgs e)
-    {
-        var config = _configStore.Load();
-        config.MaxResults = (int)SettingsMaxResultsBox.Value;
-        config.WindowWidth = SettingsWidthBox.Value;
-        config.WindowHeight = SettingsHeightBox.Value;
-        config.MatchCase = SettingsCaseCheck.IsChecked == true;
-        config.MatchPath = SettingsPathCheck.IsChecked == true;
-        config.WholeWord = SettingsWordCheck.IsChecked == true;
-        config.Regex = SettingsRegexCheck.IsChecked == true;
-        _configStore.Save(config);
-        MatchCaseButton.IsChecked = config.MatchCase;
-        MatchPathButton.IsChecked = config.MatchPath;
-        WholeWordButton.IsChecked = config.WholeWord;
-        RegexButton.IsChecked = config.Regex;
-        UpdateChips();
-        StatusText.Text = "设置已应用。";
     }
 
     private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

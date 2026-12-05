@@ -14,7 +14,11 @@ ZEverything 是一个 Windows 桌面搜索路由程序：它接管系统的 `sea
 - 独立的「启用 / 禁用 Windows 索引（WSearch）」开关（需 UAC 提权）。
 - 互斥保护：接管开启时不得启用 Windows 索引；开启接管前必须确认 WSearch 已禁用并停止。
 
-## 构建
+## 内置引擎
+
+程序目录 `engine/` 内含 Everything 1.5.0 便携版及语言文件，由 ZEverything 启动时以后台方式拉起，数据库与配置写在程序目录 `data/`。用户不需要另外安装 Everything；移除 `engine/` 后 SDK 查询会失败。
+
+
 
 需要 .NET 10 SDK 和 Windows 10 SDK（Windows App SDK 通过 NuGet 自动还原）。不需要 WinApp CLI。
 

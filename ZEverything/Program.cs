@@ -27,6 +27,8 @@ public static class Program
     {
         global::WinRT.ComWrappersSupport.InitializeComWrappers();
 
+        ZEverything.Runtime.EverythingEngine.EnsureStarted();
+
         // 索引开关是独立提权调用，不启动界面、不占用单实例。
         if (args.Length >= 2 && string.Equals(args[0], "--set-index", StringComparison.Ordinal))
         {

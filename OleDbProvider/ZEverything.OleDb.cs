@@ -867,7 +867,11 @@ namespace ZEverything.OleDb
             catch (Exception) { return unchecked((int)0x80004005); }
         }
 
-        public int InterfaceSupportsErrorInfo(ref Guid riid) { return ComQuery.SupportsErrorInfo(ref riid); }
+        public int InterfaceSupportsErrorInfo(ref Guid riid)
+        {
+            Trace.Write("DS.SupportsErrorInfo riid=" + riid);
+            return ComQuery.SupportsErrorInfo(ref riid);
+        }
     }
 
     [ComVisible(true), Guid(Ids.SessionClass), ClassInterface(ClassInterfaceType.None)]

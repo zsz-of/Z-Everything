@@ -15,7 +15,7 @@
 
         <TitleBar x:Name="AppTitleBar"
                   Title="Z-Everything"
-                  IsBackButtonVisible="Collapsed"
+                  IsBackButtonVisible="False"
                   IsPaneToggleButtonVisible="True"
                   PaneToggleRequested="AppTitleBar_PaneToggleRequested">
             <TitleBar.IconSource>

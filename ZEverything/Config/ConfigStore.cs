@@ -14,6 +14,7 @@ public sealed class AppConfig
     public bool MatchPath { get; set; }
     public bool WholeWord { get; set; }
     public bool Regex { get; set; }
+    public List<string> Bookmarks { get; set; } = new();
 }
 
 /// <summary>配置只放在程序自身目录，读取失败静默回退到默认值。</summary>

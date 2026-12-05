@@ -1,0 +1,85 @@
+REGEDIT4
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingDataSource]
+@="ZEverything.OleDb.ZEverythingDataSource"
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingDataSource\CLSID]
+@="{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}]
+@="ZEverything.OleDb.ZEverythingDataSource"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}\InprocServer32]
+@="mscoree.dll"
+"ThreadingModel"="Both"
+"Class"="ZEverything.OleDb.ZEverythingDataSource"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}\InprocServer32\0.0.0.0]
+"Class"="ZEverything.OleDb.ZEverythingDataSource"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}\ProgId]
+@="ZEverything.OleDb.ZEverythingDataSource"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F90}\Implemented Categories\{62C8FE65-4EBB-45E7-B440-6E39B2CDBF29}]
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingSession]
+@="ZEverything.OleDb.ZEverythingSession"
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingSession\CLSID]
+@="{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}]
+@="ZEverything.OleDb.ZEverythingSession"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}\InprocServer32]
+@="mscoree.dll"
+"ThreadingModel"="Both"
+"Class"="ZEverything.OleDb.ZEverythingSession"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}\InprocServer32\0.0.0.0]
+"Class"="ZEverything.OleDb.ZEverythingSession"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}\ProgId]
+@="ZEverything.OleDb.ZEverythingSession"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F91}\Implemented Categories\{62C8FE65-4EBB-45E7-B440-6E39B2CDBF29}]
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingCommand]
+@="ZEverything.OleDb.ZEverythingCommand"
+
+[HKEY_CLASSES_ROOT\ZEverything.OleDb.ZEverythingCommand\CLSID]
+@="{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}]
+@="ZEverything.OleDb.ZEverythingCommand"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}\InprocServer32]
+@="mscoree.dll"
+"ThreadingModel"="Both"
+"Class"="ZEverything.OleDb.ZEverythingCommand"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}\InprocServer32\0.0.0.0]
+"Class"="ZEverything.OleDb.ZEverythingCommand"
+"Assembly"="ZEverything.OleDb, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/Code/Program/ZEverything/Application/Windows/ZEverything.OleDb.dll"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}\ProgId]
+@="ZEverything.OleDb.ZEverythingCommand"
+
+[HKEY_CLASSES_ROOT\CLSID\{B1A7C2E1-4D3F-4A6B-9E21-0A5C6D7E8F92}\Implemented Categories\{62C8FE65-4EBB-45E7-B440-6E39B2CDBF29}]

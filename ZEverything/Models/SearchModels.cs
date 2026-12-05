@@ -21,11 +21,14 @@ public sealed record SearchResult(
     string FullPath,
     bool IsFolder,
     long Size,
-    DateTime? Modified)
+    DateTime? Modified,
+    DateTime? Created)
 {
     public string SizeText => IsFolder ? "文件夹" : FormatSize(Size);
 
     public string ModifiedText => Modified?.ToString("yyyy-MM-dd HH:mm") ?? string.Empty;
+
+    public string CreatedText => Created?.ToString("yyyy-MM-dd HH:mm") ?? string.Empty;
 
     private static string FormatSize(long bytes)
     {

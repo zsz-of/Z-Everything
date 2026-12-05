@@ -5,6 +5,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Windows.Graphics;
 using ZEverything.Config;
@@ -26,6 +27,7 @@ public sealed partial class SearchWindow : Window
     private List<SearchResult> _allResults = new();
     private string _sortKey = "name";
     private bool _sortDescending;
+    private string _filter = string.Empty;
 
     public SearchWindow(
         EverythingSdk sdk,
@@ -49,8 +51,7 @@ public sealed partial class SearchWindow : Window
         _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
         _debounce.Tick += Debounce_Tick;
 
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
+        ExtendsContentIntoTitleBar = false;
         ResizeWindow();
         SetWindowIcon();
         AppWindow.Closing += (_, args) =>
@@ -58,12 +59,13 @@ public sealed partial class SearchWindow : Window
             args.Cancel = true;
             AppWindow.Hide();
         };
+        UpdateChips();
+        UpdateNavChecks();
     }
 
     public void SetQuery(SearchQuery query)
     {
         var text = query.ToEverythingQuery();
-        AppTitleBar.Title = string.IsNullOrWhiteSpace(query.DisplayName) ? "ZEverything" : query.DisplayName;
         SearchBox.Text = text;
         SearchBox.SelectionStart = text.Length;
         var config = _configStore.Load();
@@ -78,8 +80,8 @@ public sealed partial class SearchWindow : Window
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
         var scale = GetDpiForWindow(hwnd) / 96.0;
         AppWindow.Resize(new SizeInt32(
-            (int)(Math.Max(config.WindowWidth, 720) * scale),
-            (int)(Math.Max(config.WindowHeight, 480) * scale)));
+            (int)(Math.Max(config.WindowWidth, 900) * scale),
+            (int)(Math.Max(config.WindowHeight, 600) * scale)));
     }
 
     private void SetWindowIcon()
@@ -124,21 +126,47 @@ public sealed partial class SearchWindow : Window
         _ = RunSearchAsync();
     }
 
-    private void OptionToggle_Click(object sender, RoutedEventArgs e) => _ = RunSearchAsync();
+    private void OptionToggle_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateChips();
+        UpdateNavChecks();
+        _ = RunSearchAsync();
+    }
+
+    private void UpdateChips()
+    {
+        CaseChip.Visibility = MatchCaseButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PathChip.Visibility = MatchPathButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        WordChip.Visibility = WholeWordButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        RegexChip.Visibility = RegexButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateNavChecks()
+    {
+        NavMatchCase.Content = MatchCaseButton.IsChecked == true ? "区分大小写 (Ctrl+I) ✓" : "区分大小写 (Ctrl+I)";
+        NavMatchPath.Content = MatchPathButton.IsChecked == true ? "匹配路径 (Ctrl+U) ✓" : "匹配路径 (Ctrl+U)";
+        NavWholeWord.Content = MatchWholeWordLabel();
+        NavRegex.Content = RegexButton.IsChecked == true ? "正则表达式 (Ctrl+R) ✓" : "正则表达式 (Ctrl+R)";
+    }
+
+    private string MatchWholeWordLabel() =>
+        WholeWordButton.IsChecked == true ? "全字匹配 (Ctrl+B) ✓" : "全字匹配 (Ctrl+B)";
 
     private async Task RunSearchAsync()
     {
         var version = ++_queryVersion;
-        var query = SearchBox.Text.Trim();
+        var query = BuildQuery();
         StatusText.Text = "正在搜索…";
 
         var config = _configStore.Load();
         var sdk = _sdk;
-        var matchCase = MatchCaseButton.IsChecked == true;
-        var matchPath = MatchPathButton.IsChecked == true;
-        var wholeWord = WholeWordButton.IsChecked == true;
-        var regex = RegexButton.IsChecked == true;
-        var results = await Task.Run(() => sdk.Query(query, config.MaxResults, matchCase, matchPath, wholeWord, regex));
+        var results = await Task.Run(() => sdk.Query(
+            query,
+            config.MaxResults,
+            MatchCaseButton.IsChecked == true,
+            MatchPathButton.IsChecked == true,
+            WholeWordButton.IsChecked == true,
+            RegexButton.IsChecked == true));
 
         if (version != _queryVersion)
         {
@@ -147,10 +175,16 @@ public sealed partial class SearchWindow : Window
 
         _allResults = results.ToList();
         ApplySort();
-        var folderCount = _allResults.Count(r => r.IsFolder);
+        var folders = _allResults.Count(r => r.IsFolder);
         StatusText.Text = _sdk.IsAvailable
-            ? $"{_allResults.Count} 个项目 · {folderCount} 个文件夹 · Everything {_sdk.Version}"
+            ? $"{_allResults.Count} 个项目 · {folders} 个文件夹 · Everything {_sdk.Version}"
             : "Everything 未运行或未安装，无法查询。";
+    }
+
+    private string BuildQuery()
+    {
+        var text = SearchBox.Text.Trim();
+        return string.IsNullOrEmpty(_filter) ? text : $"{text} {_filter}".Trim();
     }
 
     private void ApplySort()
@@ -160,6 +194,7 @@ public sealed partial class SearchWindow : Window
             "path" => _allResults.OrderBy(r => r.FullPath, StringComparer.OrdinalIgnoreCase),
             "size" => _allResults.OrderBy(r => r.Size),
             "modified" => _allResults.OrderBy(r => r.Modified ?? DateTime.MinValue),
+            "created" => _allResults.OrderBy(r => r.Created ?? DateTime.MinValue),
             _ => _allResults.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
         };
         if (_sortDescending)
@@ -178,6 +213,7 @@ public sealed partial class SearchWindow : Window
     private void SortPath_Click(object sender, RoutedEventArgs e) => SetSort("path");
     private void SortSize_Click(object sender, RoutedEventArgs e) => SetSort("size");
     private void SortModified_Click(object sender, RoutedEventArgs e) => SetSort("modified");
+    private void SortCreated_Click(object sender, RoutedEventArgs e) => SetSort("created");
 
     private void SetSort(string key)
     {
@@ -186,18 +222,132 @@ public sealed partial class SearchWindow : Window
         ApplySort();
     }
 
+    private void FilterButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            _filter = button.Tag as string ?? string.Empty;
+            _ = RunSearchAsync();
+        }
+    }
+
+    private void Chip_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReferenceEquals(sender, CaseChip)) MatchCaseButton.IsChecked = false;
+        if (ReferenceEquals(sender, PathChip)) MatchPathButton.IsChecked = false;
+        if (ReferenceEquals(sender, WordChip)) WholeWordButton.IsChecked = false;
+        if (ReferenceEquals(sender, RegexChip)) RegexButton.IsChecked = false;
+        UpdateChips();
+        UpdateNavChecks();
+        _ = RunSearchAsync();
+    }
+
+    private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is not NavigationViewItem item)
+        {
+            return;
+        }
+
+        var tag = item.Tag as string ?? string.Empty;
+        if (tag.StartsWith("nav.", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        switch (tag)
+        {
+            case "cmd.matchCase": Toggle(MatchCaseButton); break;
+            case "cmd.matchPath": Toggle(MatchPathButton); break;
+            case "cmd.wholeWord": Toggle(WholeWordButton); break;
+            case "cmd.regex": Toggle(RegexButton); break;
+            case "cmd.filterBar": FilterBar.Visibility = FilterBar.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; break;
+            case "cmd.options": _openOptions(); break;
+            case "cmd.exit": _exitApp(); break;
+            case "cmd.copyPath":
+                if (ResultsList.SelectedItem is SearchResult selected)
+                {
+                    CopyToClipboard(selected.FullPath);
+                }
+                break;
+            case "cmd.export": ExportResults(); break;
+            case "cmd.addBookmark": AddBookmark(); break;
+            case "cmd.newWindow":
+            case "cmd.newTab":
+            case "cmd.undo":
+            case "cmd.rename":
+            case "cmd.delete":
+            case "cmd.folders":
+            case "cmd.preview":
+            case "cmd.details":
+            case "cmd.manageBookmarks":
+            case "cmd.importExport":
+            case "cmd.journal":
+            case "cmd.rebuild":
+            case "cmd.help":
+            case "cmd.about":
+                StatusText.Text = $"「{item.Content}」尚未实现。";
+                break;
+        }
+    }
+
+    private void Toggle(ToggleButton button)
+    {
+        button.IsChecked = button.IsChecked != true;
+        UpdateChips();
+        UpdateNavChecks();
+        _ = RunSearchAsync();
+    }
+
+    private void ExportResults()
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "results.csv");
+            var lines = new List<string> { "Name,Path,IsFolder,Size,Modified,Created" };
+            foreach (var result in _allResults)
+            {
+                lines.Add($"\"{result.Name}\",\"{result.FullPath}\",{result.IsFolder},{result.Size},\"{result.ModifiedText}\",\"{result.CreatedText}\"");
+            }
+            File.WriteAllLines(path, lines);
+            StatusText.Text = $"已导出 {_allResults.Count} 条到 {path}";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"导出失败：{ex.Message}";
+        }
+    }
+
+    private void AddBookmark()
+    {
+        var config = _configStore.Load();
+        config.Bookmarks.Add(SearchBox.Text.Trim());
+        _configStore.Save(config);
+        StatusText.Text = $"已添加书签，共 {config.Bookmarks.Count} 个。";
+    }
+
     private void ResultsList_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) => OpenSelected();
 
-    private void OpenSelected_Click(object sender, RoutedEventArgs e) => OpenSelected();
-
-    private void OpenFolder_Click(object sender, RoutedEventArgs e)
+    private void ResultsList_RightTapped(object sender, RightTappedRoutedEventArgs e)
     {
         if (ResultsList.SelectedItem is not SearchResult result)
         {
             return;
         }
 
-        Launch(result.IsFolder ? result.FullPath : Path.GetDirectoryName(result.FullPath) ?? string.Empty);
+        var flyout = new MenuFlyout();
+        AddMenu("打开", () => Launch(result.FullPath));
+        AddMenu("打开所在文件夹", () => Launch(result.IsFolder ? result.FullPath : Path.GetDirectoryName(result.FullPath) ?? string.Empty));
+        AddMenu("复制完整路径", () => CopyToClipboard(result.FullPath));
+        AddMenu("复制文件名", () => CopyToClipboard(result.Name));
+        flyout.ShowAt(ResultsList, e.GetPosition(ResultsList));
+
+        void AddMenu(string text, Action action)
+        {
+            var item = new MenuFlyoutItem { Text = text };
+            item.Click += (_, _) => action();
+            flyout.Items.Add(item);
+        }
     }
 
     private void OpenSelected()
@@ -220,22 +370,6 @@ public sealed partial class SearchWindow : Window
         }
     }
 
-    private void CopyPath_Click(object sender, RoutedEventArgs e)
-    {
-        if (ResultsList.SelectedItem is SearchResult result)
-        {
-            CopyToClipboard(result.FullPath);
-        }
-    }
-
-    private void CopyName_Click(object sender, RoutedEventArgs e)
-    {
-        if (ResultsList.SelectedItem is SearchResult result)
-        {
-            CopyToClipboard(result.Name);
-        }
-    }
-
     private static async void CopyToClipboard(string text)
     {
         try
@@ -250,23 +384,6 @@ public sealed partial class SearchWindow : Window
             // 剪贴板被占用时忽略。
         }
     }
-
-    private void Search_Click(object sender, RoutedEventArgs e) => _ = RunSearchAsync();
-
-    private void Clear_Click(object sender, RoutedEventArgs e)
-    {
-        SearchBox.Text = string.Empty;
-        _ = RunSearchAsync();
-    }
-
-    private void Options_Click(object sender, RoutedEventArgs e) => _openOptions();
-
-    private void About_Click(object sender, RoutedEventArgs e)
-    {
-        StatusText.Text = "ZEverything · 使用 Everything 1.5 索引与搜索语法";
-    }
-
-    private void Exit_Click(object sender, RoutedEventArgs e) => _exitApp();
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);

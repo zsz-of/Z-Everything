@@ -6,71 +6,139 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <NavigationView x:Name="OptionsNav"
+                    PaneDisplayMode="Left"
+                    IsPaneOpen="True"
+                    OpenPaneLength="200"
+                    IsBackButtonVisible="Collapsed"
+                    IsSettingsVisible="False"
+                    SelectionChanged="OptionsNav_SelectionChanged">
+        <NavigationView.MenuItems>
+            <NavigationViewItem Content="常规" Tag="general" />
+            <NavigationViewItem Content="UI" Tag="ui" />
+            <NavigationViewItem Content="主页" Tag="home" />
+            <NavigationViewItem Content="搜索" Tag="search" />
+            <NavigationViewItem Content="结果" Tag="results" />
+            <NavigationViewItem Content="查看" Tag="view" />
+            <NavigationViewItem Content="上下文菜单" Tag="context" />
+            <NavigationViewItem Content="字体和颜色" Tag="fonts" />
+            <NavigationViewItem Content="键盘" Tag="keyboard" />
+            <NavigationViewItem Content="历史" Tag="history" />
+            <NavigationViewItem Content="索引 / Windows 索引劫持" Tag="index" />
+            <NavigationViewItem Content="文件夹" Tag="folders" />
+            <NavigationViewItem Content="排除" Tag="exclude" />
+            <NavigationViewItem Content="高级" Tag="advanced" />
+            <NavigationViewItem Content="关于" Tag="about" />
+        </NavigationView.MenuItems>
 
-        <TitleBar x:Name="AppTitleBar" Title="选项" Grid.Row="0" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="20,8,20,20" Spacing="10">
+                <TextBlock x:Name="PageTitle" FontSize="22" FontWeight="SemiBold" Text="常规" />
 
-        <TabView x:Name="OptionsTabs" Grid.Row="1" Padding="12,8,12,4" IsAddTabButtonVisible="False">
-            <TabViewItem Header="常规" IsClosable="False">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="8,12" Spacing="10">
-                        <TextBlock Text="显示" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="最大结果数（0 = 全部）" />
-                        <NumberBox x:Name="MaxResultsBox" Minimum="0" Maximum="1000000" SpinButtonPlacementMode="Compact" />
-                        <TextBlock Text="窗口宽度 / 高度" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <NumberBox x:Name="WidthBox" Minimum="720" Maximum="3840" />
-                            <NumberBox x:Name="HeightBox" Minimum="480" Maximum="2160" />
-                        </StackPanel>
+                <StackPanel x:Name="PageGeneral" Spacing="8">
+                    <TextBlock Text="显示" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="最大结果数（0 = 全部）" />
+                    <NumberBox x:Name="MaxResultsBox" Minimum="0" Maximum="1000000" SpinButtonPlacementMode="Compact" />
+                    <TextBlock Text="窗口宽度 / 高度" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <NumberBox x:Name="WidthBox" Minimum="720" Maximum="3840" />
+                        <NumberBox x:Name="HeightBox" Minimum="480" Maximum="2160" />
                     </StackPanel>
-                </ScrollViewer>
-            </TabViewItem>
-
-            <TabViewItem Header="搜索" IsClosable="False">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="8,12" Spacing="8">
-                        <TextBlock Text="搜索选项" FontSize="16" FontWeight="SemiBold" />
-                        <CheckBox x:Name="MatchCaseCheck" Content="区分大小写" />
-                        <CheckBox x:Name="MatchPathCheck" Content="匹配路径" />
-                        <CheckBox x:Name="WholeWordCheck" Content="全字匹配" />
-                        <CheckBox x:Name="RegexCheck" Content="正则表达式" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabViewItem>
-
-            <TabViewItem Header="索引" IsClosable="False">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="8,12" Spacing="10">
-                        <TextBlock Text="Windows 索引劫持" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-                        <ToggleSwitch x:Name="TakeoverSwitch" Header="接管 search: / search-ms: 搜索协议"
-                                      OffContent="已关闭" OnContent="已接管" Toggled="TakeoverSwitch_Toggled" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="EnableIndexButton" Content="启用 Windows 索引" Click="EnableIndex_Click" />
-                            <Button x:Name="DisableIndexButton" Content="禁用 Windows 索引" Click="DisableIndex_Click" />
-                        </StackPanel>
-                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="接管前必须关闭 Windows 索引（WSearch 已禁用并停止）；接管期间不能启用索引。取消接管会完整还原协议注册。" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabViewItem>
-
-            <TabViewItem Header="关于" IsClosable="False">
-                <StackPanel Padding="8,12" Spacing="8">
-                    <TextBlock Text="ZEverything" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="使用 Everything 1.5 的索引与搜索语法，图标来自 voidtools。" TextWrapping="Wrap" />
                 </StackPanel>
-            </TabViewItem>
-        </TabView>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Padding="12,8" Spacing="8">
-            <Button x:Name="OkButton" Content="确定" Click="Ok_Click" />
-            <Button x:Name="CancelButton" Content="取消" Click="Cancel_Click" />
-        </StackPanel>
-    </Grid>
+                <StackPanel x:Name="PageUi" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="界面" FontSize="15" FontWeight="SemiBold" />
+                    <CheckBox x:Name="ShowTrayCheck" Content="显示托盘图标" IsChecked="True" IsEnabled="False" />
+                    <TextBlock Text="缩放由 Windows PerMonitorV2 处理。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageHome" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="新窗口默认搜索选项" FontSize="15" FontWeight="SemiBold" />
+                    <CheckBox x:Name="MatchCaseCheck" Content="区分大小写" />
+                    <CheckBox x:Name="MatchPathCheck" Content="匹配路径" />
+                    <CheckBox x:Name="WholeWordCheck" Content="全字匹配" />
+                    <CheckBox x:Name="RegexCheck" Content="正则表达式" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageSearch" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="搜索" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="搜索延迟（毫秒）" />
+                    <NumberBox x:Name="SearchDelayBox" Minimum="0" Maximum="2000" Value="180" />
+                    <TextBlock Text="语法与 Everything 完全一致，由 Everything 自身解析。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageResults" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="结果" FontSize="15" FontWeight="SemiBold" />
+                    <CheckBox x:Name="HideEmptyCheck" Content="搜索为空时隐藏结果" />
+                    <CheckBox x:Name="FullRowCheck" Content="全行选择" IsChecked="True" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageView" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="查看" FontSize="15" FontWeight="SemiBold" />
+                    <CheckBox x:Name="AlternateRowCheck" Content="交替行颜色" />
+                    <CheckBox x:Name="HighlightCheck" Content="高亮搜索词" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageContext" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="右键菜单" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="结果列表右键菜单：打开 / 打开所在文件夹 / 复制完整路径 / 复制文件名。" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageFonts" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="字体和颜色" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="使用 WinUI 3 系统主题资源，随深色/浅色模式切换。" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageKeyboard" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="键盘" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="Ctrl+I 大小写 · Ctrl+B 全字 · Ctrl+U 路径 · Ctrl+R 正则 · Ctrl+P 选项 · Enter 打开" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageHistory" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="历史" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock x:Name="BookmarkCountText" Text="书签：0" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageIndex" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="Windows 索引劫持" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+                    <ToggleSwitch x:Name="TakeoverSwitch" Header="接管 search: / search-ms: 搜索协议"
+                                  OffContent="已关闭" OnContent="已接管" Toggled="TakeoverSwitch_Toggled" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="EnableIndexButton" Content="启用 Windows 索引" Click="EnableIndex_Click" />
+                        <Button x:Name="DisableIndexButton" Content="禁用 Windows 索引" Click="DisableIndex_Click" />
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="接管前必须关闭 Windows 索引；接管期间不能启用索引。取消接管会还原协议注册。" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageFolders" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="文件夹" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="索引范围与排除规则由 Everything 本体管理。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageExclude" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="排除" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="排除规则由 Everything 本体管理。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageAdvanced" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="高级" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="配置位于程序目录 zeverything_config.json。" />
+                </StackPanel>
+
+                <StackPanel x:Name="PageAbout" Spacing="8" Visibility="Collapsed">
+                    <TextBlock Text="ZEverything" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="使用 Everything 1.5 索引与搜索语法；图标来自 voidtools。" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Padding="0,12,0,0">
+                    <Button x:Name="OkButton" Content="确定" Click="Ok_Click" />
+                    <Button x:Name="CancelButton" Content="取消" Click="Cancel_Click" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </NavigationView>
 </Window>
+
+

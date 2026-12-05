@@ -2,30 +2,24 @@ using System.Runtime.InteropServices;
 
 namespace ZEverything.Runtime;
 
-/// <summary>托盘图标：Shell_NotifyIcon + 隐藏 Win32 窗口，独立消息循环。</summary>
+/// <summary>托盘图标：Shell_NotifyIcon + 隐藏 Win32 窗口，独立消息循环；右键菜单交给 WinUI 3 窗口。</summary>
 public sealed class TrayIcon : IDisposable
 {
     private const uint WmTrayIcon = 0x0800;
     private const uint WmRButtonUp = 0x0205;
     private const uint WmLButtonUp = 0x0202;
-    private const uint WmCommand = 0x0111;
     private const uint NifMessage = 0x0001;
     private const uint NifIcon = 0x0002;
     private const uint NifTip = 0x0004;
+    private const uint NifShowTip = 0x0080;
     private const uint NimAdd = 0x0000;
     private const uint NimModify = 0x0001;
     private const uint NimDelete = 0x0002;
-    private const uint MfString = 0x0000;
-    private const uint TpmReturnCmd = 0x0008;
 
-    private readonly Action _onOpenStatus;
-    private readonly Action _onOpenSearch;
-    private readonly Action _onToggleTakeover;
-    private readonly Action _onToggleIndex;
-    private readonly Action _onExit;
-    private readonly Func<bool> _isTakenOver;
-    private readonly Func<bool> _canEnableIndex;
+    private readonly Action _onLeftClick;
+    private readonly Action<int, int> _showMenu;
     private readonly string _iconPath;
+    private readonly string _tip;
     private readonly Thread _thread;
     private readonly WndProcDelegate _wndProc;
 
@@ -37,22 +31,13 @@ public sealed class TrayIcon : IDisposable
     public TrayIcon(
         string iconPath,
         string tip,
-        Action onOpenStatus,
-        Action onOpenSearch,
-        Action onToggleTakeover,
-        Action onToggleIndex,
-        Action onExit,
-        Func<bool> isTakenOver,
-        Func<bool> canEnableIndex)
+        Action onLeftClick,
+        Action<int, int> showMenu)
     {
         _iconPath = iconPath;
-        _onOpenStatus = onOpenStatus;
-        _onOpenSearch = onOpenSearch;
-        _onToggleTakeover = onToggleTakeover;
-        _onToggleIndex = onToggleIndex;
-        _onExit = onExit;
-        _isTakenOver = isTakenOver;
-        _canEnableIndex = canEnableIndex;
+        _tip = tip;
+        _onLeftClick = onLeftClick;
+        _showMenu = showMenu;
         _wndProc = WndProc;
 
         _thread = new Thread(MessageLoop)
@@ -100,22 +85,23 @@ public sealed class TrayIcon : IDisposable
         _icon = NativeMethods.LoadImageW(
             IntPtr.Zero,
             _iconPath,
-            1, // IMAGE_ICON
+            1,
             16,
             16,
-            0x0000 | 0x0010); // LR_DEFAULTCOLOR | LR_LOADFROMFILE
+            0x0000 | 0x0010);
 
         _data = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
             hWnd = _hwnd,
             uID = 1,
-            uFlags = NifMessage | NifIcon | NifTip,
+            uFlags = NifMessage | NifIcon | NifTip | NifShowTip,
             uCallbackMessage = WmTrayIcon,
             hIcon = _icon,
-            szTip = "ZEverything"
+            szTip = _tip
         };
         NativeMethods.Shell_NotifyIcon(NimAdd, ref _data);
+        SetTip(_tip);
 
         while (NativeMethods.GetMessageW(out var message, IntPtr.Zero, 0, 0) > 0)
         {
@@ -131,58 +117,18 @@ public sealed class TrayIcon : IDisposable
             switch ((uint)lParam)
             {
                 case WmLButtonUp:
-                    _onOpenStatus();
+                    _onLeftClick();
                     break;
                 case WmRButtonUp:
-                    ShowMenu(hwnd);
+                    NativeMethods.GetCursorPos(out var point);
+                    _showMenu(point.X, point.Y);
                     break;
-            }
-
-            return IntPtr.Zero;
-        }
-
-        if (message == WmCommand)
-        {
-            switch ((uint)(wParam.ToInt64() & 0xffff))
-            {
-                case 1: _onOpenStatus(); break;
-                case 2: _onOpenSearch(); break;
-                case 3: _onToggleTakeover(); break;
-                case 4: _onToggleIndex(); break;
-                case 5: _onExit(); break;
             }
 
             return IntPtr.Zero;
         }
 
         return NativeMethods.DefWindowProcW(hwnd, message, wParam, lParam);
-    }
-
-    private void ShowMenu(IntPtr hwnd)
-    {
-        var menu = NativeMethods.CreatePopupMenu();
-        NativeMethods.AppendMenuW(menu, MfString, 1, "查看运行状态");
-        NativeMethods.AppendMenuW(menu, MfString, 2, "打开搜索");
-        NativeMethods.AppendMenuW(menu, MfString, 3, _isTakenOver() ? "取消接管搜索协议" : "接管搜索协议");
-        NativeMethods.AppendMenuW(menu, MfString | (_canEnableIndex() ? 0u : 0x0002u), 4, "启用 Windows 索引");
-        NativeMethods.AppendMenuW(menu, 0x0008u, 0, null);
-        NativeMethods.AppendMenuW(menu, MfString, 5, "退出");
-
-        NativeMethods.GetCursorPos(out var point);
-        var selected = NativeMethods.TrackPopupMenu(
-            menu,
-            TpmReturnCmd,
-            point.X,
-            point.Y,
-            0,
-            hwnd,
-            IntPtr.Zero);
-        NativeMethods.DestroyMenu(menu);
-
-        if (selected > 0)
-        {
-            WndProc(hwnd, WmCommand, (IntPtr)selected, IntPtr.Zero);
-        }
     }
 
     public void Dispose()
@@ -268,18 +214,9 @@ public sealed class TrayIcon : IDisposable
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         internal static extern IntPtr CreateWindowExW(
-            uint dwExStyle,
-            string lpClassName,
-            string lpWindowName,
-            uint dwStyle,
-            int x,
-            int y,
-            int width,
-            int height,
-            IntPtr hWndParent,
-            IntPtr hMenu,
-            IntPtr hInstance,
-            IntPtr lpParam);
+            uint dwExStyle, string lpClassName, string lpWindowName, uint dwStyle,
+            int x, int y, int width, int height,
+            IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam);
 
         [DllImport("user32.dll")]
         internal static extern IntPtr DefWindowProcW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
@@ -303,26 +240,7 @@ public sealed class TrayIcon : IDisposable
         internal static extern bool Shell_NotifyIcon(uint dwMessage, ref NOTIFYICONDATA lpData);
 
         [DllImport("user32.dll")]
-        internal static extern IntPtr CreatePopupMenu();
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        internal static extern bool AppendMenuW(IntPtr hMenu, uint flags, uint idNewItem, string? lpNewItem);
-
-        [DllImport("user32.dll")]
         internal static extern bool GetCursorPos(out POINT lpPoint);
-
-        [DllImport("user32.dll")]
-        internal static extern uint TrackPopupMenu(
-            IntPtr hMenu,
-            uint flags,
-            int x,
-            int y,
-            int reserved,
-            IntPtr hwnd,
-            IntPtr prcRect);
-
-        [DllImport("user32.dll")]
-        internal static extern bool DestroyMenu(IntPtr hMenu);
 
         [DllImport("kernel32.dll")]
         internal static extern IntPtr GetModuleHandle(IntPtr lpModuleName);

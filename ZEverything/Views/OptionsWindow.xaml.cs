@@ -22,8 +22,7 @@ public sealed partial class OptionsWindow : Window
         _config = configStore.Load();
 
         InitializeComponent();
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
+        ExtendsContentIntoTitleBar = false;
         AppWindow.Closing += (_, args) =>
         {
             args.Cancel = true;
@@ -32,12 +31,58 @@ public sealed partial class OptionsWindow : Window
 
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
         var scale = GetDpiForWindow(hwnd) / 96.0;
-        AppWindow.Resize(new SizeInt32((int)(640 * scale), (int)(620 * scale)));
+        AppWindow.Resize(new SizeInt32((int)(900 * scale), (int)(720 * scale)));
         LoadConfig();
         RefreshStatus();
+        ShowPage("general");
     }
 
     public event EventHandler? OptionsApplied;
+
+    private static readonly Dictionary<string, (string Title, string PanelName)> Pages = new()
+    {
+        ["general"] = ("常规", "PageGeneral"),
+        ["ui"] = ("UI", "PageUi"),
+        ["home"] = ("主页", "PageHome"),
+        ["search"] = ("搜索", "PageSearch"),
+        ["results"] = ("结果", "PageResults"),
+        ["view"] = ("查看", "PageView"),
+        ["context"] = ("上下文菜单", "PageContext"),
+        ["fonts"] = ("字体和颜色", "PageFonts"),
+        ["keyboard"] = ("键盘", "PageKeyboard"),
+        ["history"] = ("历史", "PageHistory"),
+        ["index"] = ("索引 / Windows 索引劫持", "PageIndex"),
+        ["folders"] = ("文件夹", "PageFolders"),
+        ["exclude"] = ("排除", "PageExclude"),
+        ["advanced"] = ("高级", "PageAdvanced"),
+        ["about"] = ("关于", "PageAbout")
+    };
+
+    private void OptionsNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag)
+        {
+            ShowPage(tag);
+        }
+    }
+
+    private void ShowPage(string tag)
+    {
+        if (!Pages.TryGetValue(tag, out var page))
+        {
+            return;
+        }
+
+        PageTitle.Text = page.Title;
+        foreach (var (_, (_, panelName)) in Pages)
+        {
+            var field = GetType().GetField(panelName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field?.GetValue(this) is UIElement panel)
+            {
+                panel.Visibility = panelName == page.PanelName ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+    }
 
     private void LoadConfig()
     {
@@ -48,14 +93,13 @@ public sealed partial class OptionsWindow : Window
         MatchPathCheck.IsChecked = _config.MatchPath;
         WholeWordCheck.IsChecked = _config.WholeWord;
         RegexCheck.IsChecked = _config.Regex;
+        BookmarkCountText.Text = $"书签：{_config.Bookmarks.Count}";
     }
 
     private void RefreshStatus()
     {
         var state = _takeoverService.IndexState;
-        var start = state.StartState.ToString();
-        var run = state.RunState.ToString();
-        StatusText.Text = $"协议接管：{(_takeoverService.IsTakenOver ? "已接管" : "未接管")}\nWindows 索引：{start} / {run}";
+        StatusText.Text = $"协议接管：{(_takeoverService.IsTakenOver ? "已接管" : "未接管")}\nWindows 索引：{state.StartState} / {state.RunState}";
         TakeoverSwitch.IsOn = _takeoverService.IsTakenOver;
         EnableIndexButton.IsEnabled = _takeoverService.CanEnableIndex;
     }

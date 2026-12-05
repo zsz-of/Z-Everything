@@ -13,10 +13,11 @@ public sealed class EverythingSdk
     private const uint RequestFullPathAndFileName = 0x00000004;
     private const uint RequestSize = 0x00000010;
     private const uint RequestDateModified = 0x00000040;
+    private const uint RequestDateCreated = 0x00000020;
     private const uint RequestAttributes = 0x00000100;
 
     private const uint RequestFlags = RequestFileName | RequestPath | RequestFullPathAndFileName |
-                                      RequestSize | RequestDateModified | RequestAttributes;
+                                      RequestSize | RequestDateModified | RequestDateCreated | RequestAttributes;
 
     private readonly object _gate = new();
 
@@ -69,6 +70,10 @@ public sealed class EverythingSdk
     [DllImport(DllName, EntryPoint = "Everything_GetResultDateModified")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetResultDateModified(uint index, out long fileTime);
+
+    [DllImport(DllName, EntryPoint = "Everything_GetResultDateCreated")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetResultDateCreated(uint index, out long fileTime);
 
     [DllImport(DllName, EntryPoint = "Everything_GetLastError")]
     private static extern uint GetLastError();
@@ -212,12 +217,19 @@ public sealed class EverythingSdk
                     modified = DateTime.FromFileTimeUtc(fileTime).ToLocalTime();
                 }
 
+                DateTime? created = null;
+                if (GetResultDateCreated(i, out var createdTime) && createdTime != 0)
+                {
+                    created = DateTime.FromFileTimeUtc(createdTime).ToLocalTime();
+                }
+
                 results.Add(new SearchResult(
                     Path.GetFileName(fullPath),
                     fullPath,
                     isFolder,
                     size,
-                    modified));
+                    modified,
+                    created));
             }
 
             return results;

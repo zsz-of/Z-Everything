@@ -22,6 +22,7 @@ public partial class App : Application
     private StatusWindow? _statusWindow;
     private SearchWindow? _searchWindow;
     private OptionsWindow? _optionsWindow;
+    private TrayMenuWindow? _trayMenu;
 
     public App()
     {
@@ -68,16 +69,15 @@ public partial class App : Application
         }
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico");
-        _tray = new TrayIcon(
-            iconPath,
-            "ZEverything",
-            () => _dispatcher.TryEnqueue(OpenStatus),
-            () => _dispatcher.TryEnqueue(OpenSearchBlank),
-            () => _dispatcher.TryEnqueue(ToggleTakeoverTray),
-            () => _dispatcher.TryEnqueue(ToggleIndexTray),
-            () => _dispatcher.TryEnqueue(ExitApp),
+        _trayMenu = new TrayMenuWindow(
+            HandleTrayCommand,
             () => _takeoverService.IsTakenOver,
             () => _takeoverService.CanEnableIndex);
+        _tray = new TrayIcon(
+            iconPath,
+            "ZEverything · Everything 搜索代理",
+            () => _dispatcher.TryEnqueue(OpenStatus),
+            (x, y) => _dispatcher.TryEnqueue(() => _trayMenu.ShowAt(x, y)));
 
         _statusWindow = new StatusWindow(GetStatus, OpenSearchBlank, ToggleTakeover, ToggleIndex);
         _optionsWindow = new OptionsWindow(_configStore, _takeoverService);
@@ -134,8 +134,6 @@ public partial class App : Application
         return message;
     }
 
-    private void ToggleTakeoverTray() => ToggleTakeover();
-
     private string ToggleIndex()
     {
         var enable = !_takeoverService.IndexState.IsFullyDisabled;
@@ -148,7 +146,17 @@ public partial class App : Application
         return message;
     }
 
-    private void ToggleIndexTray() => ToggleIndex();
+    private void HandleTrayCommand(string command)
+    {
+        switch (command)
+        {
+            case "status": OpenStatus(); break;
+            case "search": OpenSearchBlank(); break;
+            case "takeover": ToggleTakeover(); break;
+            case "enableIndex": ToggleIndex(); break;
+            case "exit": ExitApp(); break;
+        }
+    }
 
     private void OpenStatus() => _statusWindow?.Activate();
 

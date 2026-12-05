@@ -311,10 +311,13 @@ namespace ZEverything.OleDb
         public readonly ushort Vt;
         public readonly uint Flags;
         public readonly object Value;
+        public readonly bool Supported;
 
-        public PropDef(uint id, ushort vt, uint flags, object value)
+        public PropDef(uint id, ushort vt, uint flags, object value) : this(id, vt, flags, value, true) { }
+
+        public PropDef(uint id, ushort vt, uint flags, object value, bool supported)
         {
-            Id = id; Vt = vt; Flags = flags; Value = value;
+            Id = id; Vt = vt; Flags = flags; Value = value; Supported = supported;
         }
     }
 
@@ -438,15 +441,35 @@ namespace ZEverything.OleDb
                     for (uint j = 0; j < ds.cPropertyIDs; j++)
                     {
                         uint id = unchecked((uint)Marshal.ReadInt32(ds.rgPropertyIDs, (int)(j * 4)));
+                        bool found = false;
                         foreach (var d in defs)
                         {
-                            if (d.Id == id) { selected.Add(d); break; }
+                            if (d.Id == id) { selected.Add(d); found = true; break; }
                         }
+                        if (!found) selected.Add(new PropDef(id, 0, 0, null, false));
                     }
                     result.Add(new KeyValuePair<Guid, PropDef[]>(lookup, selected.ToArray()));
                 }
             }
             return result;
+        }
+
+        private static string PropDesc(uint id)
+        {
+            switch (id)
+            {
+                case 0x00007: return "Integrated Security";
+                case 0x0003b: return "Data Source";
+                case 0x0003c: return "Window Handle";
+                case 0x000ba: return "Locale Identifier";
+                case 0x0003e: return "Location";
+                case 0x000f8: return "OLE DB Services";
+                case 0x00040: return "Prompt";
+                case 0x000a0: return "Extended Properties";
+                case 0x20000: return "Single Data Layer Provider Config";
+                case 0x10000: return "Data Layer Provider Configs";
+                default: return "";
+            }
         }
 
         public int GetInfo(uint cSets, IntPtr rgSets, ref uint pcSets, out IntPtr ppSets, out IntPtr ppDesc)
@@ -466,7 +489,7 @@ namespace ZEverything.OleDb
                 foreach (var d in kv.Value)
                 {
                     descOffsets.Add(desc.Length);
-                    desc.Append("PROP_").Append(d.Id.ToString("X8")).Append('\0');
+                    desc.Append(PropDesc(d.Id)).Append('\0');
                 }
             string allDesc = desc.ToString();
             IntPtr descBuf = Native.Alloc(allDesc.Length * 2);
@@ -523,9 +546,12 @@ namespace ZEverything.OleDb
                     IntPtr e = IntPtr.Add(props, j * propSize);
                     Marshal.WriteInt32(e, 0, unchecked((int)defs[j].Id)); // dwPropertyID
                     Marshal.WriteInt32(e, 4, 1);                         // dwOptions = DBPROPOPTIONS_OPTIONAL
-                    Marshal.WriteInt32(e, 8, 0);                         // dwStatus = DBPROPSTATUS_OK
+                    Marshal.WriteInt32(e, 8, defs[j].Supported ? 0 : 1); // dwStatus: OK / NOTSUPPORTED
                     // colid (offset 16, 32 bytes) left as DB_NULLID
-                    Native.WriteVariant(IntPtr.Add(e, 48), defs[j].Vt, defs[j].Value);
+                    // Some properties report a type in GetPropertyInfo but return VT_EMPTY in GetProperties.
+                    ushort valueVt = (defs[j].Id == 0x3c || defs[j].Id == 0x20000 || defs[j].Id == 0x10000)
+                        ? (ushort)0 : defs[j].Vt;
+                    Native.WriteVariant(IntPtr.Add(e, 48), valueVt, defs[j].Value);
                 }
                 IntPtr setPtr = IntPtr.Add(setsPtr, i * setSize);
                 Marshal.WriteIntPtr(setPtr, 0, props);
@@ -563,15 +589,15 @@ namespace ZEverything.OleDb
             return new[]
             {
                 new PropDef(0x00007, 8, 0x610, ""),       // DBPROP_AUTH_INTEGRATED      (VT_BSTR)
-                new PropDef(0x0003b, 8, 0x610, dataSource ?? ""), // DBPROP_INIT_DATASOURCE
-                new PropDef(0x0003c, 3, 0x610, 0),       // DBPROP_INIT_HWND            (VT_I4)
-                new PropDef(0x000ba, 3, 0x610, 0),       // DBPROP_INIT_LCID            (VT_I4)
-                new PropDef(0x0003e, 8, 0x80000210, ""), // DBPROP_INIT_LOCATION
+                new PropDef(0x0003b, 8, 0x610, "SystemIndex"), // DBPROP_INIT_DATASOURCE
+                new PropDef(0x0003c, 3, 0x610, 0),       // DBPROP_INIT_HWND            (VT_I4, value VT_EMPTY)
+                new PropDef(0x000ba, 3, 0x610, 2052),    // DBPROP_INIT_LCID            (VT_I4)
+                new PropDef(0x0003e, 8, 0x80000210, "."), // DBPROP_INIT_LOCATION
                 new PropDef(0x000f8, 3, 0x610, -1),      // DBPROP_INIT_OLEDBSERVICES
                 new PropDef(0x00040, 2, 0x610, 4),       // DBPROP_INIT_PROMPT          (VT_I2)
-                new PropDef(0x000a0, 8, 0x610, providerString ?? ""), // DBPROP_INIT_PROVIDERSTRING
-                new PropDef(0x20000, 13, 0x608, null),   // Single Data Layer Provider Config
-                new PropDef(0x10000, 13, 0x608, null)    // Data Layer Provider Configs
+                new PropDef(0x000a0, 8, 0x610, ""),      // DBPROP_INIT_PROVIDERSTRING
+                new PropDef(0x20000, 13, 0x608, null),   // Single Data Layer Provider Config (value VT_EMPTY)
+                new PropDef(0x10000, 13, 0x608, null)    // Data Layer Provider Configs (value VT_EMPTY)
             };
         }
 

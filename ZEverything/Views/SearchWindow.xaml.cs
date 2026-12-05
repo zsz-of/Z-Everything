@@ -19,7 +19,7 @@ public sealed partial class SearchWindow : Window
 {
     private readonly EverythingSdk _sdk;
     private readonly ConfigStore _configStore;
-    private readonly Action _openOptions;
+    private readonly TakeoverService _takeoverService;
     private readonly Action _exitApp;
     private readonly ObservableCollection<SearchResult> _results = new();
     private readonly DispatcherTimer _debounce;
@@ -32,12 +32,12 @@ public sealed partial class SearchWindow : Window
     public SearchWindow(
         EverythingSdk sdk,
         ConfigStore configStore,
-        Action openOptions,
+        TakeoverService takeoverService,
         Action exitApp)
     {
         _sdk = sdk;
         _configStore = configStore;
-        _openOptions = openOptions;
+        _takeoverService = takeoverService;
         _exitApp = exitApp;
         InitializeComponent();
 
@@ -60,7 +60,103 @@ public sealed partial class SearchWindow : Window
             AppWindow.Hide();
         };
         UpdateChips();
-        UpdateNavChecks();
+        LoadSettings();
+        RefreshTakeover();
+    }
+
+    private void LoadSettings()
+    {
+        var config = _configStore.Load();
+        SettingsMaxResultsBox.Value = config.MaxResults;
+        SettingsWidthBox.Value = config.WindowWidth;
+        SettingsHeightBox.Value = config.WindowHeight;
+        SettingsCaseCheck.IsChecked = config.MatchCase;
+        SettingsPathCheck.IsChecked = config.MatchPath;
+        SettingsWordCheck.IsChecked = config.WholeWord;
+        SettingsRegexCheck.IsChecked = config.Regex;
+        SettingsBookmarkText.Text = $"书签：{config.Bookmarks.Count}";
+    }
+
+    private void RefreshTakeover()
+    {
+        var state = _takeoverService.IndexState;
+        TakeoverStatusText.Text = $"协议接管：{(_takeoverService.IsTakenOver ? "已接管" : "未接管")}\nWindows 索引：{state.StartState} / {state.RunState}";
+        TakeoverSwitch.IsOn = _takeoverService.IsTakenOver;
+        EnableIndexButton.IsEnabled = _takeoverService.CanEnableIndex;
+    }
+
+    private void TakeoverSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_takeoverService.IsTakenOver == TakeoverSwitch.IsOn)
+        {
+            return;
+        }
+
+        var ok = TakeoverSwitch.IsOn
+            ? _takeoverService.Enable(out var message)
+            : _takeoverService.Disable(out message);
+        TakeoverStatusText.Text = message;
+        RefreshTakeover();
+        if (!ok)
+        {
+            TakeoverSwitch.IsOn = _takeoverService.IsTakenOver;
+        }
+    }
+
+    private void EnableIndex_Click(object sender, RoutedEventArgs e)
+    {
+        _takeoverService.SetIndex(true, out var message);
+        TakeoverStatusText.Text = message;
+        RefreshTakeover();
+    }
+
+    private void DisableIndex_Click(object sender, RoutedEventArgs e)
+    {
+        _takeoverService.SetIndex(false, out var message);
+        TakeoverStatusText.Text = message;
+        RefreshTakeover();
+    }
+
+    private void SettingsApply_Click(object sender, RoutedEventArgs e)
+    {
+        var config = _configStore.Load();
+        config.MaxResults = (int)SettingsMaxResultsBox.Value;
+        config.WindowWidth = SettingsWidthBox.Value;
+        config.WindowHeight = SettingsHeightBox.Value;
+        config.MatchCase = SettingsCaseCheck.IsChecked == true;
+        config.MatchPath = SettingsPathCheck.IsChecked == true;
+        config.WholeWord = SettingsWordCheck.IsChecked == true;
+        config.Regex = SettingsRegexCheck.IsChecked == true;
+        _configStore.Save(config);
+        MatchCaseButton.IsChecked = config.MatchCase;
+        MatchPathButton.IsChecked = config.MatchPath;
+        WholeWordButton.IsChecked = config.WholeWord;
+        RegexButton.IsChecked = config.Regex;
+        UpdateChips();
+        StatusText.Text = "设置已应用。";
+    }
+
+    private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag)
+        {
+            SelectPage(tag);
+        }
+    }
+
+    internal void SelectPage(string tag)
+    {
+        UIElement page = tag switch
+        {
+            "page.takeover" => TakeoverPage,
+            "page.settings" => SettingsPage,
+            _ => EverythingPage
+        };
+        EverythingPage.Visibility = ReferenceEquals(page, EverythingPage) ? Visibility.Visible : Visibility.Collapsed;
+        TakeoverPage.Visibility = ReferenceEquals(page, TakeoverPage) ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPage.Visibility = ReferenceEquals(page, SettingsPage) ? Visibility.Visible : Visibility.Collapsed;
+        if (ReferenceEquals(page, TakeoverPage)) RefreshTakeover();
+        if (ReferenceEquals(page, SettingsPage)) LoadSettings();
     }
 
     public void SetQuery(SearchQuery query)
@@ -129,7 +225,6 @@ public sealed partial class SearchWindow : Window
     private void OptionToggle_Click(object sender, RoutedEventArgs e)
     {
         UpdateChips();
-        UpdateNavChecks();
         _ = RunSearchAsync();
     }
 
@@ -140,17 +235,6 @@ public sealed partial class SearchWindow : Window
         WordChip.Visibility = WholeWordButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RegexChip.Visibility = RegexButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
-
-    private void UpdateNavChecks()
-    {
-        NavMatchCase.Content = MatchCaseButton.IsChecked == true ? "区分大小写 (Ctrl+I) ✓" : "区分大小写 (Ctrl+I)";
-        NavMatchPath.Content = MatchPathButton.IsChecked == true ? "匹配路径 (Ctrl+U) ✓" : "匹配路径 (Ctrl+U)";
-        NavWholeWord.Content = MatchWholeWordLabel();
-        NavRegex.Content = RegexButton.IsChecked == true ? "正则表达式 (Ctrl+R) ✓" : "正则表达式 (Ctrl+R)";
-    }
-
-    private string MatchWholeWordLabel() =>
-        WholeWordButton.IsChecked == true ? "全字匹配 (Ctrl+B) ✓" : "全字匹配 (Ctrl+B)";
 
     private async Task RunSearchAsync()
     {
@@ -238,23 +322,19 @@ public sealed partial class SearchWindow : Window
         if (ReferenceEquals(sender, WordChip)) WholeWordButton.IsChecked = false;
         if (ReferenceEquals(sender, RegexChip)) RegexButton.IsChecked = false;
         UpdateChips();
-        UpdateNavChecks();
         _ = RunSearchAsync();
     }
 
-    private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void Menu_Click(object sender, RoutedEventArgs e)
     {
-        if (args.SelectedItem is not NavigationViewItem item)
+        if (sender is MenuFlyoutItem item)
         {
-            return;
+            DispatchCommand(item.Tag as string ?? string.Empty, item.Text);
         }
+    }
 
-        var tag = item.Tag as string ?? string.Empty;
-        if (tag.StartsWith("nav.", StringComparison.Ordinal))
-        {
-            return;
-        }
-
+    private void DispatchCommand(string tag, string label)
+    {
         switch (tag)
         {
             case "cmd.matchCase": Toggle(MatchCaseButton); break;
@@ -262,7 +342,7 @@ public sealed partial class SearchWindow : Window
             case "cmd.wholeWord": Toggle(WholeWordButton); break;
             case "cmd.regex": Toggle(RegexButton); break;
             case "cmd.filterBar": FilterBar.Visibility = FilterBar.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; break;
-            case "cmd.options": _openOptions(); break;
+            case "cmd.options": SelectPage("page.settings"); break;
             case "cmd.exit": _exitApp(); break;
             case "cmd.copyPath":
                 if (ResultsList.SelectedItem is SearchResult selected)
@@ -272,22 +352,7 @@ public sealed partial class SearchWindow : Window
                 break;
             case "cmd.export": ExportResults(); break;
             case "cmd.addBookmark": AddBookmark(); break;
-            case "cmd.newWindow":
-            case "cmd.newTab":
-            case "cmd.undo":
-            case "cmd.rename":
-            case "cmd.delete":
-            case "cmd.folders":
-            case "cmd.preview":
-            case "cmd.details":
-            case "cmd.manageBookmarks":
-            case "cmd.importExport":
-            case "cmd.journal":
-            case "cmd.rebuild":
-            case "cmd.help":
-            case "cmd.about":
-                StatusText.Text = $"「{item.Content}」尚未实现。";
-                break;
+            default: HandleAdvancedCommand(tag, label); break;
         }
     }
 
@@ -295,7 +360,6 @@ public sealed partial class SearchWindow : Window
     {
         button.IsChecked = button.IsChecked != true;
         UpdateChips();
-        UpdateNavChecks();
         _ = RunSearchAsync();
     }
 

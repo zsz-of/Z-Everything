@@ -21,7 +21,6 @@ public partial class App : Application
     private TrayIcon? _tray;
     private StatusWindow? _statusWindow;
     private SearchWindow? _searchWindow;
-    private OptionsWindow? _optionsWindow;
     private TrayMenuWindow? _trayMenu;
 
     public App()
@@ -80,7 +79,6 @@ public partial class App : Application
             (x, y) => _dispatcher.TryEnqueue(() => _trayMenu.ShowAt(x, y)));
 
         _statusWindow = new StatusWindow(GetStatus, OpenSearchBlank, ToggleTakeover, ToggleIndex);
-        _optionsWindow = new OptionsWindow(_configStore, _takeoverService);
 
         if (searchUrl is not null)
         {
@@ -160,13 +158,11 @@ public partial class App : Application
 
     private void OpenStatus() => _statusWindow?.Activate();
 
-    private void OpenOptions() => _optionsWindow?.Activate();
-
     private void OpenSearchBlank() => OpenSearch(string.Empty);
 
     private void OpenSearch(string url)
     {
-        _searchWindow ??= new SearchWindow(_sdk, _configStore, OpenOptions, ExitApp);
+        _searchWindow ??= new SearchWindow(_sdk, _configStore, _takeoverService, ExitApp);
         var query = string.IsNullOrWhiteSpace(url)
             ? new SearchQuery(_configStore.Load().LastQuery, null, "ZEverything")
             : SearchUrlParser.Parse(url);

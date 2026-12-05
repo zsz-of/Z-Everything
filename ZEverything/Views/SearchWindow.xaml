@@ -10,79 +10,73 @@
     <NavigationView x:Name="RootNav"
                     PaneDisplayMode="Left"
                     IsPaneOpen="True"
-                    OpenPaneLength="220"
+                    OpenPaneLength="200"
                     IsBackButtonVisible="Collapsed"
                     IsSettingsVisible="False"
                     SelectionChanged="RootNav_SelectionChanged">
         <NavigationView.MenuItems>
-            <NavigationViewItem Content="搜索" Tag="nav.search" />
-            <NavigationViewItem Content="文件" Tag="nav.file">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="新建窗口 (Ctrl+N)" Tag="cmd.newWindow" />
-                    <NavigationViewItem Content="新建标签 (Ctrl+T)" Tag="cmd.newTab" />
-                    <NavigationViewItem Content="导出… (Ctrl+S)" Tag="cmd.export" />
-                    <NavigationViewItem Content="退出 (Ctrl+Q)" Tag="cmd.exit" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="编辑" Tag="nav.edit">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="撤销 (Ctrl+Z)" Tag="cmd.undo" />
-                    <NavigationViewItem Content="重命名 (F2)" Tag="cmd.rename" />
-                    <NavigationViewItem Content="删除" Tag="cmd.delete" />
-                    <NavigationViewItem Content="复制完整路径" Tag="cmd.copyPath" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="搜索选项" Tag="nav.searchOptions">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem x:Name="NavMatchCase" Content="区分大小写 (Ctrl+I)" Tag="cmd.matchCase" />
-                    <NavigationViewItem x:Name="NavWholeWord" Content="全字匹配 (Ctrl+B)" Tag="cmd.wholeWord" />
-                    <NavigationViewItem x:Name="NavMatchPath" Content="匹配路径 (Ctrl+U)" Tag="cmd.matchPath" />
-                    <NavigationViewItem x:Name="NavRegex" Content="正则表达式 (Ctrl+R)" Tag="cmd.regex" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="查看" Tag="nav.view">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="文件夹侧栏" Tag="cmd.folders" />
-                    <NavigationViewItem Content="筛选栏" Tag="cmd.filterBar" />
-                    <NavigationViewItem Content="预览窗格 (Alt+P)" Tag="cmd.preview" />
-                    <NavigationViewItem Content="详细信息 (Ctrl+Shift+6)" Tag="cmd.details" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="书签" Tag="nav.bookmarks">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="添加书签 (Ctrl+D)" Tag="cmd.addBookmark" />
-                    <NavigationViewItem Content="管理书签" Tag="cmd.manageBookmarks" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="工具" Tag="nav.tools">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="选项… (Ctrl+P)" Tag="cmd.options" />
-                    <NavigationViewItem Content="导入和导出设置" Tag="cmd.importExport" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="索引" Tag="nav.index">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="索引日志" Tag="cmd.journal" />
-                    <NavigationViewItem Content="强制重建" Tag="cmd.rebuild" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
-            <NavigationViewItem Content="帮助" Tag="nav.help">
-                <NavigationViewItem.MenuItems>
-                    <NavigationViewItem Content="帮助 (F1)" Tag="cmd.help" />
-                    <NavigationViewItem Content="关于 (Ctrl+F1)" Tag="cmd.about" />
-                </NavigationViewItem.MenuItems>
-            </NavigationViewItem>
+            <NavigationViewItem Content="Everything" Tag="page.everything" />
+            <NavigationViewItem Content="Windows索引替换" Tag="page.takeover" />
+            <NavigationViewItem Content="设置" Tag="page.settings" />
         </NavigationView.MenuItems>
 
-        <Grid Padding="12,4,12,8">
+        <Grid>
+        <Grid x:Name="EverythingPage">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" ColumnSpacing="6">
+            <MenuBar Grid.Row="0">
+                <MenuBarItem Title="文件(F)">
+                    <MenuFlyoutItem Text="新建窗口 (Ctrl+N)" Tag="cmd.newWindow" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="新建标签 (Ctrl+T)" Tag="cmd.newTab" Click="Menu_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="导出… (Ctrl+S)" Tag="cmd.export" Click="Menu_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="退出 (Ctrl+Q)" Tag="cmd.exit" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="编辑(E)">
+                    <MenuFlyoutItem Text="撤销 (Ctrl+Z)" Tag="cmd.undo" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="重命名 (F2)" Tag="cmd.rename" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="删除" Tag="cmd.delete" Click="Menu_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="复制完整路径" Tag="cmd.copyPath" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="搜索(S)">
+                    <MenuFlyoutItem Text="区分大小写 (Ctrl+I)" Tag="cmd.matchCase" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="全字匹配 (Ctrl+B)" Tag="cmd.wholeWord" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="匹配路径 (Ctrl+U)" Tag="cmd.matchPath" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="正则表达式 (Ctrl+R)" Tag="cmd.regex" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="查看(V)">
+                    <MenuFlyoutItem Text="文件夹侧栏" Tag="cmd.folders" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="筛选栏" Tag="cmd.filterBar" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="预览窗格 (Alt+P)" Tag="cmd.preview" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="详细信息 (Ctrl+Shift+6)" Tag="cmd.details" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="书签(B)">
+                    <MenuFlyoutItem Text="添加书签 (Ctrl+D)" Tag="cmd.addBookmark" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="管理书签" Tag="cmd.manageBookmarks" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="工具(T)">
+                    <MenuFlyoutItem Text="设置… (Ctrl+P)" Tag="cmd.options" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="导入和导出设置" Tag="cmd.importExport" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="索引(I)">
+                    <MenuFlyoutItem Text="索引日志" Tag="cmd.journal" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="强制重建" Tag="cmd.rebuild" Click="Menu_Click" />
+                </MenuBarItem>
+                <MenuBarItem Title="帮助(H)">
+                    <MenuFlyoutItem Text="帮助 (F1)" Tag="cmd.help" Click="Menu_Click" />
+                    <MenuFlyoutItem Text="关于 (Ctrl+F1)" Tag="cmd.about" Click="Menu_Click" />
+                </MenuBarItem>
+            </MenuBar>
+
+            <Grid Grid.Row="1" Padding="12,8,12,8" ColumnSpacing="6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -98,7 +92,7 @@
                 <ToggleButton x:Name="RegexButton" Grid.Column="4" Content=".*" ToolTipService.ToolTip="正则" Click="OptionToggle_Click" />
             </Grid>
 
-            <StackPanel x:Name="FilterBar" Grid.Row="1" Orientation="Horizontal" Spacing="6" Padding="0,8,0,8">
+            <StackPanel x:Name="FilterBar" Grid.Row="2" Orientation="Horizontal" Spacing="6" Padding="12,0,12,8">
                 <Button Content="所有" Click="FilterButton_Click" Tag="" />
                 <Button Content="图片" Click="FilterButton_Click" Tag="ext:jpg;png;gif;bmp;webp" />
                 <Button Content="视频" Click="FilterButton_Click" Tag="ext:mp4;mkv;avi;mov" />
@@ -107,7 +101,7 @@
                 <Button Content="可执行" Click="FilterButton_Click" Tag="ext:exe;msi" />
             </StackPanel>
 
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="3" Padding="12,0,12,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -148,7 +142,7 @@
                 </ListView>
             </Grid>
 
-            <Grid Grid.Row="3" Padding="0,8,0,0" ColumnSpacing="12">
+            <Grid Grid.Row="4" Padding="12,8" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -162,7 +156,44 @@
                 </StackPanel>
             </Grid>
         </Grid>
+
+        <ScrollViewer x:Name="TakeoverPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="20,12" Spacing="12">
+                <TextBlock Text="Windows 索引替换" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock x:Name="TakeoverStatusText" TextWrapping="Wrap" />
+                <ToggleSwitch x:Name="TakeoverSwitch" Header="接管 search: / search-ms: 搜索协议"
+                              OffContent="已关闭" OnContent="已接管" Toggled="TakeoverSwitch_Toggled" />
+                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="开启后，系统发出的搜索协议请求全部转到本程序，由 Everything 提供结果。取消接管会完整还原协议注册。" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="EnableIndexButton" Content="启用 Windows 索引" Click="EnableIndex_Click" />
+                    <Button x:Name="DisableIndexButton" Content="禁用 Windows 索引" Click="DisableIndex_Click" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="接管前必须关闭 Windows 索引；接管期间不能启用索引。索引开关需要管理员权限。" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="20,12" Spacing="12">
+                <TextBlock Text="设置" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="显示" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="最大结果数（0 = 全部）" />
+                <NumberBox x:Name="SettingsMaxResultsBox" Minimum="0" Maximum="1000000" SpinButtonPlacementMode="Compact" />
+                <TextBlock Text="窗口宽度 / 高度" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <NumberBox x:Name="SettingsWidthBox" Minimum="720" Maximum="3840" />
+                    <NumberBox x:Name="SettingsHeightBox" Minimum="480" Maximum="2160" />
+                </StackPanel>
+                <TextBlock Text="搜索选项" FontSize="15" FontWeight="SemiBold" />
+                <CheckBox x:Name="SettingsCaseCheck" Content="区分大小写" />
+                <CheckBox x:Name="SettingsPathCheck" Content="匹配路径" />
+                <CheckBox x:Name="SettingsWordCheck" Content="全字匹配" />
+                <CheckBox x:Name="SettingsRegexCheck" Content="正则表达式" />
+                <TextBlock x:Name="SettingsBookmarkText" Text="书签：0" />
+                <Button x:Name="SettingsApplyButton" Content="应用设置" Click="SettingsApply_Click" />
+            </StackPanel>
+        </ScrollViewer>
+        </Grid>
     </NavigationView>
 </Window>
-
-

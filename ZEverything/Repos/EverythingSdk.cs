@@ -29,6 +29,18 @@ public sealed class EverythingSdk
     [DllImport(DllName, EntryPoint = "Everything_SetMax")]
     private static extern void SetMax(uint max);
 
+    [DllImport(DllName, EntryPoint = "Everything_SetRegex")]
+    private static extern void SetRegexNative([MarshalAs(UnmanagedType.Bool)] bool enable);
+
+    [DllImport(DllName, EntryPoint = "Everything_SetMatchCase")]
+    private static extern void SetMatchCaseNative([MarshalAs(UnmanagedType.Bool)] bool enable);
+
+    [DllImport(DllName, EntryPoint = "Everything_SetMatchPath")]
+    private static extern void SetMatchPathNative([MarshalAs(UnmanagedType.Bool)] bool enable);
+
+    [DllImport(DllName, EntryPoint = "Everything_SetMatchWholeWord")]
+    private static extern void SetMatchWholeWordNative([MarshalAs(UnmanagedType.Bool)] bool enable);
+
     [DllImport(DllName, EntryPoint = "Everything_QueryW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool QueryNative([MarshalAs(UnmanagedType.Bool)] bool wait);
@@ -126,11 +138,17 @@ public sealed class EverythingSdk
     }
 
     /// <summary>同步查询 Everything；查询串原样交给 Everything，由其解析高级语法。</summary>
-    public IReadOnlyList<SearchResult> Query(string query, int maxResults)
+    public IReadOnlyList<SearchResult> Query(
+        string query,
+        int maxResults,
+        bool matchCase = false,
+        bool matchPath = false,
+        bool wholeWord = false,
+        bool regex = false)
     {
         try
         {
-            return QueryCore(query, maxResults);
+            return QueryCore(query, maxResults, matchCase, matchPath, wholeWord, regex);
         }
         catch (Exception)
         {
@@ -138,13 +156,23 @@ public sealed class EverythingSdk
         }
     }
 
-    private IReadOnlyList<SearchResult> QueryCore(string query, int maxResults)
+    private IReadOnlyList<SearchResult> QueryCore(
+        string query,
+        int maxResults,
+        bool matchCase,
+        bool matchPath,
+        bool wholeWord,
+        bool regex)
     {
         lock (_gate)
         {
             Reset();
+            SetMatchCaseNative(matchCase);
+            SetMatchPathNative(matchPath);
+            SetMatchWholeWordNative(wholeWord);
+            SetRegexNative(regex);
             SetRequestFlags(RequestFlags);
-            SetMax((uint)Math.Clamp(maxResults, 1, 100000));
+            SetMax(maxResults <= 0 ? uint.MaxValue : (uint)maxResults);
             SetSearch(query);
 
             if (!QueryNative(wait: true))

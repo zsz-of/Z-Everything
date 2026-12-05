@@ -5,10 +5,15 @@ namespace ZEverything.Config;
 public sealed class AppConfig
 {
     public bool TakeoverEnabled { get; set; }
-    public int MaxResults { get; set; } = 1000;
+    /// <summary>0 或负数表示返回全部结果（Everything_SetMax 传 0xffffffff）。</summary>
+    public int MaxResults { get; set; } = 0;
     public string LastQuery { get; set; } = string.Empty;
     public double WindowWidth { get; set; } = 940;
     public double WindowHeight { get; set; } = 620;
+    public bool MatchCase { get; set; }
+    public bool MatchPath { get; set; }
+    public bool WholeWord { get; set; }
+    public bool Regex { get; set; }
 }
 
 /// <summary>配置只放在程序自身目录，读取失败静默回退到默认值。</summary>

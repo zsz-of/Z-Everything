@@ -38,7 +38,7 @@ store.Save(config);
 var reloaded = new ConfigStore(dir).Load();
 Check("配置读写", reloaded.MaxResults == 321 && reloaded.LastQuery == "ext:jpg");
 File.WriteAllText(store.Path, "{ broken json");
-Check("配置损坏回退默认值", new ConfigStore(dir).Load().MaxResults == 1000);
+Check("配置损坏回退默认值", new ConfigStore(dir).Load().MaxResults == 0);
 
 // 3. Everything SDK
 var sdk = new EverythingSdk();
@@ -48,6 +48,10 @@ try
 {
     var results = sdk.Query("ext:exe", 5);
     Check("SDK 查询返回非空路径", results.Count > 0 && results.All(r => !string.IsNullOrWhiteSpace(r.FullPath)), $"{results.Count} 条");
+
+    var folders = sdk.Query("Windows", 200);
+    Check("文件夹结果可显示", folders.Any(r => r.IsFolder), $"文件夹 {folders.Count(r => r.IsFolder)} 条 / 共 {folders.Count} 条");
+    Check("默认结果数无上限", new ConfigStore(dir).Load().MaxResults == 0);
 }
 catch (Exception ex)
 {

@@ -1,0 +1,76 @@
+<Window
+    x:Class="ZEverything.Views.OptionsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="Base" />
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TitleBar x:Name="AppTitleBar" Title="选项" Grid.Row="0" />
+
+        <TabView x:Name="OptionsTabs" Grid.Row="1" Padding="12,8,12,4" IsAddTabButtonVisible="False">
+            <TabViewItem Header="常规" IsClosable="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="8,12" Spacing="10">
+                        <TextBlock Text="显示" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="最大结果数（0 = 全部）" />
+                        <NumberBox x:Name="MaxResultsBox" Minimum="0" Maximum="1000000" SpinButtonPlacementMode="Compact" />
+                        <TextBlock Text="窗口宽度 / 高度" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <NumberBox x:Name="WidthBox" Minimum="720" Maximum="3840" />
+                            <NumberBox x:Name="HeightBox" Minimum="480" Maximum="2160" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabViewItem>
+
+            <TabViewItem Header="搜索" IsClosable="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="8,12" Spacing="8">
+                        <TextBlock Text="搜索选项" FontSize="16" FontWeight="SemiBold" />
+                        <CheckBox x:Name="MatchCaseCheck" Content="区分大小写" />
+                        <CheckBox x:Name="MatchPathCheck" Content="匹配路径" />
+                        <CheckBox x:Name="WholeWordCheck" Content="全字匹配" />
+                        <CheckBox x:Name="RegexCheck" Content="正则表达式" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabViewItem>
+
+            <TabViewItem Header="索引" IsClosable="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="8,12" Spacing="10">
+                        <TextBlock Text="Windows 索引劫持" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+                        <ToggleSwitch x:Name="TakeoverSwitch" Header="接管 search: / search-ms: 搜索协议"
+                                      OffContent="已关闭" OnContent="已接管" Toggled="TakeoverSwitch_Toggled" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="EnableIndexButton" Content="启用 Windows 索引" Click="EnableIndex_Click" />
+                            <Button x:Name="DisableIndexButton" Content="禁用 Windows 索引" Click="DisableIndex_Click" />
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="接管前必须关闭 Windows 索引（WSearch 已禁用并停止）；接管期间不能启用索引。取消接管会完整还原协议注册。" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabViewItem>
+
+            <TabViewItem Header="关于" IsClosable="False">
+                <StackPanel Padding="8,12" Spacing="8">
+                    <TextBlock Text="ZEverything" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="使用 Everything 1.5 的索引与搜索语法，图标来自 voidtools。" TextWrapping="Wrap" />
+                </StackPanel>
+            </TabViewItem>
+        </TabView>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Padding="12,8" Spacing="8">
+            <Button x:Name="OkButton" Content="确定" Click="Ok_Click" />
+            <Button x:Name="CancelButton" Content="取消" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

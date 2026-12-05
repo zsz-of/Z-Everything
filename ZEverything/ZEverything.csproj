@@ -6,6 +6,7 @@
     <AssemblyName>ZEverything</AssemblyName>
     <ApplicationTitle>ZEverything</ApplicationTitle>
     <ApplicationIcon>Assets\zeverything.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>false</EnableMsixTooling>
     <WindowsPackageType>None</WindowsPackageType>

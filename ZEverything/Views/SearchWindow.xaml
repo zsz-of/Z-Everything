@@ -11,53 +11,105 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TitleBar x:Name="AppTitleBar" Title="ZEverything" Grid.Row="0" />
 
-        <Grid Grid.Row="1" Padding="16,8,16,12" ColumnSpacing="8">
+        <MenuBar Grid.Row="1">
+            <MenuBarItem Title="文件(F)">
+                <MenuFlyoutItem Text="打开选中项" Click="OpenSelected_Click" />
+                <MenuFlyoutItem Text="打开所在文件夹" Click="OpenFolder_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="退出" Click="Exit_Click" />
+            </MenuBarItem>
+            <MenuBarItem Title="编辑(E)">
+                <MenuFlyoutItem Text="复制完整路径" Click="CopyPath_Click" />
+                <MenuFlyoutItem Text="复制文件名" Click="CopyName_Click" />
+            </MenuBarItem>
+            <MenuBarItem Title="搜索(S)">
+                <MenuFlyoutItem Text="立即搜索" Click="Search_Click" />
+                <MenuFlyoutItem Text="清空搜索" Click="Clear_Click" />
+            </MenuBarItem>
+            <MenuBarItem Title="查看(V)">
+                <MenuFlyoutItem Text="刷新" Click="Search_Click" />
+            </MenuBarItem>
+            <MenuBarItem Title="选项(O)">
+                <MenuFlyoutItem Text="选项…" Click="Options_Click" />
+            </MenuBarItem>
+            <MenuBarItem Title="帮助(H)">
+                <MenuFlyoutItem Text="关于 ZEverything" Click="About_Click" />
+            </MenuBarItem>
+        </MenuBar>
+
+        <Grid Grid.Row="2" Padding="8,4,8,8" ColumnSpacing="6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox x:Name="SearchBox"
-                     PlaceholderText="输入 Everything 搜索语法，例如 ext:jpg 或 *.txt"
+                     PlaceholderText="搜索文件或文件夹名称（支持 Everything 高级语法）"
                      FontSize="15"
-                     VerticalAlignment="Center"
                      KeyDown="SearchBox_KeyDown" />
-            <Button x:Name="SearchButton"
-                    Grid.Column="1"
-                    Content="搜索"
-                    VerticalAlignment="Center"
-                    Click="SearchButton_Click" />
+            <ToggleButton x:Name="MatchCaseButton" Grid.Column="1" Content="Aa" ToolTipService.ToolTip="区分大小写" Click="OptionToggle_Click" />
+            <ToggleButton x:Name="MatchPathButton" Grid.Column="2" Content="路径" ToolTipService.ToolTip="匹配路径" Click="OptionToggle_Click" />
+            <ToggleButton x:Name="WholeWordButton" Grid.Column="3" Content="全字" ToolTipService.ToolTip="全字匹配" Click="OptionToggle_Click" />
+            <ToggleButton x:Name="RegexButton" Grid.Column="4" Content=".*" ToolTipService.ToolTip="正则表达式" Click="OptionToggle_Click" />
         </Grid>
 
-        <ListView x:Name="ResultsList"
-                  Grid.Row="2"
-                  Padding="16,0,16,0"
-                  SelectionMode="Single"
-                  DoubleTapped="ResultsList_DoubleTapped">
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:SearchResult">
-                    <Grid ColumnSpacing="16" Padding="0,6">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind FullPath}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="2" Text="{x:Bind SizeText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Grid.Column="3" Text="{x:Bind ModifiedText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+        <Grid Grid.Row="3" Padding="8,0,8,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <Border Grid.Row="3" Padding="16,10">
+            <Grid Grid.Row="0" Padding="10,6,10,6" ColumnSpacing="12"
+                  BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="150" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0" Content="名称" Click="SortName_Click" />
+                <Button Grid.Column="1" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0" Content="路径" Click="SortPath_Click" />
+                <Button Grid.Column="2" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0" Content="大小" Click="SortSize_Click" />
+                <Button Grid.Column="3" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0" Content="修改日期" Click="SortModified_Click" />
+            </Grid>
+
+            <ListView x:Name="ResultsList"
+                      Grid.Row="1"
+                      SelectionMode="Single"
+                      DoubleTapped="ResultsList_DoubleTapped">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:SearchResult">
+                        <Grid ColumnSpacing="12" Padding="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind FullPath}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind SizeText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="3" Text="{x:Bind ModifiedText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <Border Grid.Row="4" Padding="10,6">
             <TextBlock x:Name="StatusText" Text="就绪" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </Border>
     </Grid>

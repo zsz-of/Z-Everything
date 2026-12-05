@@ -1,10 +1,11 @@
-using System.Runtime.InteropServices;
+using System.Diagnostics;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
 using ZEverything.Models;
+using ZEverything.Runtime;
 using ZEverything.Services;
 
 namespace ZEverything.Views;
@@ -16,6 +17,7 @@ public sealed partial class StatusWindow : Window
     private readonly Func<string> _onToggleTakeover;
     private readonly Func<string> _onToggleIndex;
     private string _message = string.Empty;
+    private readonly WindowShellHelper _shell;
 
     public StatusWindow(
         Func<RuntimeStatus> getStatus,
@@ -29,11 +31,15 @@ public sealed partial class StatusWindow : Window
         _onToggleIndex = onToggleIndex;
 
         InitializeComponent();
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
+        _shell = new WindowShellHelper(
+            this,
+            AppTitleBar,
+            Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico"),
+            480,
+            320);
 
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
-        var scale = GetDpiForWindow(hwnd) / 96.0;
+        var scale = WindowShellHelper.GetScale(hwnd);
         AppWindow.Resize(new SizeInt32((int)(560 * scale), (int)(520 * scale)));
         AppWindow.Closing += (_, args) =>
         {
@@ -90,7 +96,4 @@ public sealed partial class StatusWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => AppWindow.Hide();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr hwnd);
 }

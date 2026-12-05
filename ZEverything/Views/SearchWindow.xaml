@@ -7,20 +7,40 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <NavigationView x:Name="RootNav"
-                    PaneDisplayMode="Left"
-                    IsPaneOpen="True"
-                    OpenPaneLength="200"
-                    IsBackButtonVisible="Collapsed"
-                    IsSettingsVisible="False"
-                    SelectionChanged="RootNav_SelectionChanged">
-        <NavigationView.MenuItems>
-            <NavigationViewItem Content="Everything" Tag="page.everything" Icon="Home" />
-            <NavigationViewItem Content="Windows索引替换" Tag="page.takeover" Icon="Sync" />
-            <NavigationViewItem Content="设置" Tag="page.settings" Icon="Setting" />
-        </NavigationView.MenuItems>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <Grid>
+        <TitleBar x:Name="AppTitleBar"
+                  Title="ZEverything"
+                  IsBackButtonVisible="Collapsed"
+                  IsPaneToggleButtonVisible="True"
+                  PaneToggleRequested="AppTitleBar_PaneToggleRequested">
+            <TitleBar.IconSource>
+                <BitmapIconSource UriSource="ms-appx:///Assets/zeverything.png" ShowAsMonochrome="False" />
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <NavigationView x:Name="RootNav"
+                        Grid.Row="1"
+                        IsPaneOpen="True"
+                        OpenPaneLength="200"
+                        IsBackButtonVisible="Collapsed"
+                        IsPaneToggleButtonVisible="False"
+                        IsSettingsVisible="False"
+                        CompactModeThresholdWidth="641"
+                        ExpandedModeThresholdWidth="1008"
+                        DisplayModeChanged="RootNav_DisplayModeChanged"
+                        SelectionChanged="RootNav_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Everything" Tag="page.everything" Icon="Home" />
+                <NavigationViewItem Content="Windows索引替换" Tag="page.takeover" Icon="Sync" />
+                <NavigationViewItem Content="设置" Tag="page.settings" Icon="Setting" />
+            </NavigationView.MenuItems>
+
+            <Grid>
         <Grid x:Name="EverythingPage">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -239,7 +259,8 @@
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
-        </Grid>
+            </Grid>
         </Grid>
     </NavigationView>
+    </Grid>
 </Window>

@@ -14,7 +14,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitleBar" Title="ZEverything · 运行状态" Grid.Row="0" />
+        <TitleBar x:Name="AppTitleBar" Title="ZEverything · 运行状态" Grid.Row="0">
+            <TitleBar.IconSource>
+                <BitmapIconSource UriSource="ms-appx:///Assets/zeverything.png" ShowAsMonochrome="False" />
+            </TitleBar.IconSource>
+        </TitleBar>
 
         <StackPanel Grid.Row="1" Padding="20,16,20,8" Spacing="12">
             <TextBlock Text="搜索协议接管" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -11,6 +10,7 @@ using Windows.Graphics;
 using ZEverything.Config;
 using ZEverything.Models;
 using ZEverything.Repos;
+using ZEverything.Runtime;
 using ZEverything.Services;
 
 namespace ZEverything.Views;
@@ -29,6 +29,7 @@ public sealed partial class SearchWindow : Window
     private bool _sortDescending;
     private string _filter = string.Empty;
     private bool _loadingSettings;
+    private readonly WindowShellHelper _shell;
 
     public SearchWindow(
         EverythingSdk sdk,
@@ -52,9 +53,13 @@ public sealed partial class SearchWindow : Window
         _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
         _debounce.Tick += Debounce_Tick;
 
-        ExtendsContentIntoTitleBar = false;
+        _shell = new WindowShellHelper(
+            this,
+            AppTitleBar,
+            Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico"),
+            480,
+            320);
         ResizeWindow();
-        SetWindowIcon();
         AppWindow.Closing += (_, args) =>
         {
             args.Cancel = true;
@@ -209,28 +214,23 @@ public sealed partial class SearchWindow : Window
     {
         var config = _configStore.Load();
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
-        var scale = GetDpiForWindow(hwnd) / 96.0;
+        var scale = WindowShellHelper.GetScale(hwnd);
         AppWindow.Resize(new SizeInt32(
             (int)(Math.Max(config.WindowWidth, 900) * scale),
             (int)(Math.Max(config.WindowHeight, 600) * scale)));
     }
 
-    private void SetWindowIcon()
+    private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args)
     {
-        try
-        {
-            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "zeverything.ico");
-            var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
-            var icon = LoadImageW(IntPtr.Zero, path, 1, 32, 32, 0x0010);
-            if (icon != IntPtr.Zero)
-            {
-                SendMessage(hwnd, 0x0080, (IntPtr)1, icon);
-            }
-        }
-        catch (Exception)
-        {
-            // 图标缺失不影响搜索。
-        }
+        RootNav.IsPaneOpen = !RootNav.IsPaneOpen;
+    }
+
+    private void RootNav_DisplayModeChanged(
+        NavigationView sender,
+        NavigationViewDisplayModeChangedEventArgs args)
+    {
+        AppTitleBar.IsPaneToggleButtonVisible =
+            sender.PaneDisplayMode != NavigationViewPaneDisplayMode.Top;
     }
 
     private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -484,12 +484,4 @@ public sealed partial class SearchWindow : Window
         }
     }
 
-    [DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr hwnd);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr LoadImageW(IntPtr hinst, string name, uint type, int cx, int cy, uint load);
 }
